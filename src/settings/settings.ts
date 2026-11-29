@@ -4,7 +4,6 @@ import {
     ReqSettings,
     EmbededSettings,
     MainSettings,
-    WarpAccount,
     SharedSettings,
     Client,
     Subscription
@@ -15,8 +14,6 @@ Object.assign(globalThis, {
     _VL_CAP_: atob('VkxFU1M='),
     _VM_: atob('dm1lc3M='),
     _VM_CAP_: atob('Vk1lc3M='),
-    _TR_: atob('dHJvamFu'),
-    _TR_CAP_: atob('VHJvamFu'),
     _SS_: atob('c2hhZG93c29ja3M='),
     _V2_: atob('djJyYXk='),
     _project_: atob('QlBC'),
@@ -28,7 +25,7 @@ Object.assign(globalThis, {
 });
 
 export function init(request: Request, env: Env) {
-    if(env.UUID || env.TR_PASS || typeof EMBEDED_SETTINGS === 'undefined') {
+    if(env.UUID || typeof EMBEDED_SETTINGS === 'undefined') {
         throw new Error(`BPB Panel v5 can only be installed using <a href="${_wizard_repo_}/secrets" target="_blank">BPB Wizard v3</a> or later.`);
     }
     
@@ -38,7 +35,6 @@ export function init(request: Request, env: Env) {
         accEmail: EMBEDED_SETTINGS.accEmail.toLowerCase(),
         apiToken: EMBEDED_SETTINGS.apiToken,
         vlUUID: EMBEDED_SETTINGS.vlUUID,
-        trPass: EMBEDED_SETTINGS.trPass,
         securePath: EMBEDED_SETTINGS.securePath,
         proxyIpMode: EMBEDED_SETTINGS.proxyIpMode,
         proxyIPs: EMBEDED_SETTINGS.proxyIPs.length ? EMBEDED_SETTINGS.proxyIPs : [_public_proxy_ip_],
@@ -49,7 +45,6 @@ export function init(request: Request, env: Env) {
         ],
         mainDomain: EMBEDED_SETTINGS.mainDomain,
         fallback: EMBEDED_SETTINGS.fallback,
-        dohUrl: EMBEDED_SETTINGS.dohUrl || 'https://cloudflare-dns.com/dns-query',
         deployType: env.CF_PAGES === '1' ? 'pages' : 'workers',
         httpPorts: [80, 8080, 2052, 2082, 2086, 2095, 8880],
         httpsPorts: [443, 8443, 2053, 2083, 2087, 2096],
@@ -64,41 +59,21 @@ export function init(request: Request, env: Env) {
 export async function setSettings(env: Env) {
     const dataset = await getDataset(env);
     kvSettings = dataset.settings;
-    warpAccounts = dataset.warpAccounts;
 }
 
 export const getGlobals = (): EmbededSettings & ReqSettings => globalSettings;
-export const getWarpAccounts = (): WarpAccount[] => warpAccounts;
 export const getKvSettings = (): KvSettings => kvSettings;
 export function getMainSettings(): MainSettings {
-    const { accID, accEmail, apiToken, mainDomain, ...mainSettings } = EMBEDED_SETTINGS;
+    const { accID, accEmail, apiToken, mainDomain, trPass: _legacyTrPass, dohUrl: _legacyDohUrl, ...mainSettings } =
+        EMBEDED_SETTINGS as EmbededSettings & { trPass?: string; dohUrl?: string };
     return mainSettings;
 }
 
 export function getSharedSettings(): SharedSettings {
-    const {
-        remoteSettings,
-        customDomain,
-        panelVersion,
-        ...proxySettings
-    } = kvSettings;
+    const { remoteSettings, customDomain, panelVersion, ...proxySettings } = kvSettings;
+    const { proxyIpMode, proxyIPs, prefixes, fallback } = EMBEDED_SETTINGS;
 
-    const {
-        proxyIpMode,
-        proxyIPs,
-        prefixes,
-        fallback,
-        dohUrl
-    } = EMBEDED_SETTINGS;
-
-    return {
-        ...proxySettings,
-        proxyIpMode,
-        proxyIPs,
-        prefixes,
-        fallback,
-        dohUrl
-    };
+    return { ...proxySettings, proxyIpMode, proxyIPs, prefixes, fallback };
 }
 
 export const getSettings = () => ({
@@ -107,21 +82,6 @@ export const getSettings = () => ({
 });
 
 let globalSettings: EmbededSettings & ReqSettings;
-let warpAccounts: WarpAccount[] = [
-    {
-        privateKey: '4NyxMUme2zGv5r3QWI0hJBlNglm1J/thoCE55PK29G8=',
-        publicKey: 'bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=',
-        warpIPv6: '2606:4700:110:8fd2:11f3:8e67:11d4:3704/128',
-        reserved: 'N16D'
-    },
-    {
-        privateKey: 'aPQwXZBOndL0km0Swo0ArDOoy3bjeZzTu+/d4YHxW04=',
-        publicKey: 'bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=',
-        warpIPv6: '2606:4700:110:859d:1029:4dfa:bf63:ff08/128',
-        reserved: 'SmWi'
-    }
-];
-
 export const subscriptions: Subscription = {
     'normal': {
         label: 'Normal',
@@ -145,24 +105,7 @@ export const subscriptions: Subscription = {
             { core: 'sing-box', clients: ['husi', 'NekoBox', 'Hiddify', 'Karing'] },
         ]
     },
-    'warp': {
-        label: 'Warp',
-        categories: [
-            { core: 'xray', clients: [`${_V2_}N(G)`, 'Streisand'] },
-            { core: 'sing-box', clients: ['sing-box', 'husi'] },
-            { core: 'clash', clients: ['Clash Meta', 'Clash Verge', 'FlClash', 'Stash'] },
-            { core: 'wireguard', clients: ['Wireguard'] },
-        ]
-    },
-    'warp-pro': {
-        label: 'Warp Pro',
-        categories: [
-            { core: 'xray', clients: [`${_V2_}N(G)`, 'Streisand'] },
-            { core: 'xray-knocker', clients: ['MahsaNG', 'v2rayN-PRO'] },
-            { core: 'clash', clients: ['Clash Meta', 'Clash Verge', 'FlClash', 'Stash'] },
-            { core: 'amnezia', clients: ['Amnezia', 'WG Tunnel'] },
-        ]
-    }
+
 };
 
 export const clients: Client[] = [
@@ -177,9 +120,6 @@ export const clients: Client[] = [
     { name: 'Clash verge rev', minVer: '2.5.1', source: 'Github', b64Url: 'aHR0cHM6Ly9naXRodWIuY29tL2NsYXNoLXZlcmdlLXJldi9jbGFzaC12ZXJnZS1yZXYvcmVsZWFzZXMvbGF0ZXN0' },
     { name: 'FlClash', minVer: '0.8.94', source: 'Github', b64Url: 'aHR0cHM6Ly9naXRodWIuY29tL2NoZW4wODIwOS9GbENsYXNoL3JlbGVhc2VzL2xhdGVzdA==' },
     { name: 'Stash', minVer: '3.4.1', source: 'App Store', b64Url: 'aHR0cHM6Ly9hcHBzLmFwcGxlLmNvbS91cy9hcHAvc3Rhc2gtcnVsZS1iYXNlZC1wcm94eS9pZDE1OTYwNjMzNDk=' },
-    { name: 'Amnezia', minVer: '4.8.21.0', source: 'Github', b64Url: 'aHR0cHM6Ly9naXRodWIuY29tL2FtbmV6aWEtdnBuL2FtbmV6aWEtY2xpZW50L3JlbGVhc2VzL2xhdGVzdA==' },
-    { name: 'Wireguard', minVer: 'Stable', source: 'Official Website', b64Url: 'aHR0cHM6Ly93d3cud2lyZWd1YXJkLmNvbS9pbnN0YWxsLw==' },
-    { name: 'WG Tunnel', minVer: '5.1.0', source: 'Github', b64Url: 'aHR0cHM6Ly9naXRodWIuY29tL3dndHVubmVsL2FuZHJvaWQvcmVsZWFzZXMvbGF0ZXN0' },
 ];
 
 let kvSettings: KvSettings = {
@@ -190,7 +130,6 @@ let kvSettings: KvSettings = {
     allowLANConnection: false,
     logLevel: 'warning',
     customDomain: '',
-    protocols: `${_VL_},${_TR_}`,
     remoteDNS: 'https://8.8.8.8/dns-query',
     remoteDnsHost: {
         isDomain: false,
@@ -225,26 +164,12 @@ let kvSettings: KvSettings = {
     fragmentMaxSplitMax: 0,
     customSubs: [],
     customConfigs: [],
-    warpRemoteDNS: '1.1.1.1',
-    warpEndpoints: ['engage.cloudflareclient.com:2408'],
-    warpBestPingInterval: 30,
-    warpReservedBytes: true,
     xrayUdpNoises: [{
         type: 'rand',
         packet: '50-100',
         delay: '1-5',
         count: 5
     }],
-    knockerNoiseMode: 'quic',
-    knockerNoiseCountMin: 10,
-    knockerNoiseCountMax: 15,
-    knockerNoiseSizeMin: 5,
-    knockerNoiseSizeMax: 10,
-    knockerNoiseDelayMin: 1,
-    knockerNoiseDelayMax: 1,
-    amneziaNoiseCount: 5,
-    amneziaNoiseSizeMin: 50,
-    amneziaNoiseSizeMax: 100,
     bypassIran: false,
     bypassChina: false,
     bypassRussia: false,
@@ -263,7 +188,6 @@ let kvSettings: KvSettings = {
     bypassLenovo: false,
     blockAds: false,
     blockPorn: false,
-    blockUDP443: false,
     blockMalware: false,
     blockPhishing: false,
     blockCryptominers: false,

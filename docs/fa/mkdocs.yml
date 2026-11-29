@@ -82,11 +82,9 @@ nav:
     - تنظیمات Admin: configuration/admin-settings.md
     - بات تلگرام: configuration/telegram-bot.md
     - تنظیمات مشترک یا Common: configuration/common.md 
-    - پروتکل‌های VLESS و Trojan: configuration/vless-trojan.md 
+    - VLESS: configuration/vless.md
     - تنظیمات Fragment: configuration/fragment.md
     - اضافه کردن کانفیگ‌های شخصی: configuration/external-configs.md
-    - تنظیمات عمومی Warp: configuration/warp.md
-    - تنظیمات Warp PRO: configuration/warp-pro.md
     - قوانین مسیریابی یا Routing Rules: configuration/routing-rules.md
     - بارگذاری و به اشتراک‌گذاری تنظیمات: configuration/import-export.md
   - نحوه‌ی استفاده: 
@@ -94,9 +92,6 @@ nav:
     - اشتراک Normal: usage/normal.md
     - اشتراک Fragment: usage/fragment.md
     - اشتراک Raw: usage/raw.md
-    - اشتراک Warp: usage/warp.md
-    - اشتراک Warp PRO: usage/warp-pro.md
-    - DoH شخصی: usage/doh.md
     - IP من: usage/my-ip.md
     - برنامه‌های پشتیبانی‌شده: usage/supported-clients.md
   - سوالات متداول: faq.md

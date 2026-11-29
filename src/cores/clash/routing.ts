@@ -1,19 +1,13 @@
 import { RuleProvider } from '#types/clash';
-import { getSettings } from '@settings';
 import { getGeoAssets } from './geo-assets';
 import { isIPv6, isIPv4, accRoutingRules, GeoAsset } from '@utils';
 
-export function buildRoutingRules(isWarp: boolean) {
-    const { blockUDP443 } = getSettings();
+export function buildRoutingRules() {
     const geoAssets = getGeoAssets();
     const routingRules = accRoutingRules(geoAssets);
     const rules = [`GEOIP,lan,DIRECT,no-resolve`];
 
-    if (!isWarp) {
-        rules.push('NETWORK,udp,REJECT');
-    } else if (blockUDP443) {
-        rules.push('AND,((NETWORK,udp),(DST-PORT,443)),REJECT');
-    }
+    rules.push('NETWORK,udp,REJECT');
 
     return [
         ...rules,

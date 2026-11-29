@@ -5,7 +5,6 @@ declare global {
         readonly CF_PAGES: string;
         readonly kv: KVNamespace;
         readonly UUID?: string;
-        readonly TR_PASS?: string;
         readonly SESSIONS?: DurableObjectNamespace;
         readonly PROXY_SECRET?: string;
         readonly PUBLIC_HOSTNAME?: string;
@@ -26,8 +25,6 @@ declare global {
     const _VL_CAP_: string;
     const _VM_: string;
     const _VM_CAP_: string;
-    const _TR_: string;
-    const _TR_CAP_: string;
     const _SS_: string;
     const _V2_: string;
     const _project_: string;

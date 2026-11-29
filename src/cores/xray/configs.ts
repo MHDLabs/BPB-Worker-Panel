@@ -1,22 +1,18 @@
 import type { Balancer, Config, Observatory, Outbound } from '#types/xray';
-import { getSettings, getWarpAccounts } from '@settings';
+import { getSettings } from '@settings';
 import { buildDokodemoInbound, buildMixedInbound } from './inbounds';
 import { buildRoutingRules } from './routing';
 import { buildDNS } from './dns';
 import {
     buildChainOutbound,
     buildWebsocketOutbound,
-    buildWarpOutbound,
     buildFreedomOutbound
 } from './outbounds';
 
 import {
     getConfigAddresses,
     generateRemark,
-    isDomain,
     isHttps,
-    parseHostPort,
-    getProtocols
 } from '@utils';
 
 function buildBalancer(tag: string, selector: string, hasFallback: boolean): Balancer {
@@ -36,7 +32,6 @@ async function buildConfig(
     isBalancer: boolean,
     isChain: boolean,
     balancerFallback: boolean,
-    isWarp: boolean,
     isWorkerLess: boolean,
     outboundAddrs: string[],
     domainToStaticIPs?: string,
@@ -45,7 +40,6 @@ async function buildConfig(
 ): Promise<Config> {
     const {
         fakeDNS,
-        warpBestPingInterval,
         bestPingInterval,
         logLevel,
         allowLANConnection
@@ -59,9 +53,7 @@ async function buildConfig(
         observatory = {
             subjectSelector: isChain ? ['chain', 'proxy'] : ['proxy'],
             probeUrl: 'https://www.gstatic.com/generate_204',
-            probeInterval: `${isWarp
-                ? warpBestPingInterval
-                : bestPingInterval}s`,
+            probeInterval: `${bestPingInterval}s`,
             enableConcurrency: true
         } satisfies Observatory;
     }
@@ -74,7 +66,7 @@ async function buildConfig(
         log: {
             loglevel: logLevel,
         },
-        dns: await buildDNS(outboundAddrs, isWorkerLess, isWarp, domainToStaticIPs, customDns, customDnsHosts),
+        dns: await buildDNS(outboundAddrs, isWorkerLess, domainToStaticIPs, customDns, customDnsHosts),
         inbounds: [
             buildMixedInbound(allowLANConnection, isWorkerLess, isWorkerLess || fakeDNS),
             buildDokodemoInbound(allowLANConnection),
@@ -112,7 +104,7 @@ async function buildConfig(
         ],
         routing: {
             domainStrategy: 'IPIfNonMatch',
-            rules: buildRoutingRules(isChain, isBalancer, isWorkerLess, isWarp),
+            rules: buildRoutingRules(isChain, isBalancer, isWorkerLess),
             balancers
         },
         observatory,
@@ -157,7 +149,7 @@ async function addBestPingConfigs(
         ...proxyOutbounds
     ];
 
-    const config = await buildConfig(remark, outbounds, true, isChain, true, false, false, totalAddresses);
+    const config = await buildConfig(remark, outbounds, true, isChain, true, false, totalAddresses);
 
     if (isChain) {
         await addBestPingConfigs(configs, totalAddresses, proxyOutbounds, [], isFragment, isCustomDomain);
@@ -189,7 +181,6 @@ async function addBestFragmentConfigs(
 
         const proxy = buildWebsocketOutbound(
             `proxy-${index + 1}`,
-            _VL_,
             mainDomain,
             443,
             mainDomain,
@@ -207,7 +198,6 @@ async function addBestFragmentConfigs(
         outbounds,
         true,
         isChain,
-        false,
         false,
         false,
         [],
@@ -237,7 +227,6 @@ async function addWorkerlessConfigs(configs: Config[]) {
         false,
         false,
         false,
-        false,
         true,
         [],
         undefined,
@@ -248,7 +237,6 @@ async function addWorkerlessConfigs(configs: Config[]) {
     const googleDnsConfig = await buildConfig(
         `💦 2 - Serverless 🌟`,
         outbounds,
-        false,
         false,
         false,
         false,
@@ -273,7 +261,6 @@ export async function getXrCustomConfigs(isFragment: boolean): Promise<Response>
 
     const chainOutbound = chainProxy ? buildChainOutbound() : undefined;
     const domains = [mainDomain].concatIf(!!customDomain, customDomain);
-    const protocols = getProtocols();
 
     const configs: Config[] = [];
     let index = 1;
@@ -291,24 +278,22 @@ export async function getXrCustomConfigs(isFragment: boolean): Promise<Response>
         }
 
         totalHosts.push(...hosts);
-        for (const protocol of protocols) {
-            let protocolIndex = 1;
-
-            for (const port of totalPorts) {
+        let protocolIndex = 1;
+        for (const port of totalPorts) {
                 for (const host of hosts) {
                     if ((port === upstreamPort) !== (host === upstreamServer)) continue;
 
-                    const outbound = buildWebsocketOutbound('proxy', protocol, host, port, domain, isFragment);
+                    const outbound = buildWebsocketOutbound('proxy', host, port, domain, isFragment);
                     const proxy = modifyOutbound(outbound, `proxy-${index}`);
                     proxies.push(proxy);
 
-                    const remark = generateRemark(protocolIndex, port, host, protocol, domain, isFragment, false);
-                    const config = await buildConfig(remark, [outbound], false, false, false, false, false, [host]);
+                    const remark = generateRemark(protocolIndex, port, host, domain, isFragment, false);
+                    const config = await buildConfig(remark, [outbound], false, false, false, false, [host]);
                     configs.push(config);
 
                     if (chainOutbound) {
-                        const remark = generateRemark(protocolIndex, port, host, protocol, domain, isFragment, true);
-                        const chainConfig = await buildConfig(remark, [chainOutbound, outbound], false, true, false, false, false, [host]);
+                        const remark = generateRemark(protocolIndex, port, host, domain, isFragment, true);
+                        const chainConfig = await buildConfig(remark, [chainOutbound, outbound], false, true, false, false, [host]);
                         configs.push(chainConfig);
 
                         const chain = modifyOutbound(chainOutbound, `chain-${index}`, `proxy-${index}`);
@@ -319,7 +304,6 @@ export async function getXrCustomConfigs(isFragment: boolean): Promise<Response>
                     index++;
                 }
             }
-        }
 
         const isCustomDomain = domain === customDomain;
         await addBestPingConfigs(configs, totalHosts, proxies, chains, isFragment, isCustomDomain);
@@ -343,101 +327,3 @@ export async function getXrCustomConfigs(isFragment: boolean): Promise<Response>
     });
 }
 
-export async function getXrWarpConfigs(
-    isPro: boolean,
-    isKnocker: boolean
-): Promise<Response> {
-    const { warpEndpoints } = getSettings();
-    const warpAccounts = getWarpAccounts();
-
-    const proIndicator = isPro ? ' Pro ' : ' ';
-    const configs: Config[] = [];
-    const proxies: Outbound[] = [];
-    const chains: Outbound[] = [];
-    const outboundDomains: string[] = [];
-
-    for (const [index, endpoint] of warpEndpoints.entries()) {
-        const { host } = parseHostPort(endpoint);
-        if (isDomain(host)) outboundDomains.push(host);
-
-        const warpOutbound = buildWarpOutbound(warpAccounts[0], endpoint, false, isPro, isKnocker);
-        const wowOutbound = buildWarpOutbound(warpAccounts[1], endpoint, true, isPro, isKnocker);
-
-        const warpConfig = await buildConfig(
-            `💦 ${index + 1} - Warp${proIndicator}🇮🇷`,
-            [warpOutbound],
-            false,
-            false,
-            false,
-            true,
-            false,
-            [host]
-        );
-
-        const wowConfig = await buildConfig(
-            `💦 ${index + 1} - WoW${proIndicator}🌍`,
-            [wowOutbound, warpOutbound],
-            false,
-            true,
-            false,
-            true,
-            false,
-            [host]
-        );
-
-        configs.push(warpConfig, wowConfig);
-
-        const proxy = modifyOutbound(warpOutbound, `proxy-${index + 1}`);
-        proxies.push(proxy);
-
-        const chain = modifyOutbound(wowOutbound, `chain-${index + 1}`, `proxy-${index + 1}`);
-        chains.push(chain);
-    }
-
-    const warpBestPing = await buildConfig(
-        `💦 Warp${proIndicator}- Best Ping 🚀`,
-        [...proxies],
-        true,
-        false,
-        false,
-        true,
-        false,
-        outboundDomains
-    );
-
-    const wowBestPing = await buildConfig(
-        `💦 WoW${proIndicator}- Best Ping 🚀`,
-        [...chains, ...proxies],
-        true,
-        true,
-        false,
-        true,
-        false,
-        outboundDomains
-    );
-
-    configs.push(warpBestPing, wowBestPing);
-
-    const fileName = isPro ? 'warp-Pro' : 'warp';
-    return new Response(JSON.stringify(configs, null, 4), {
-        status: 200,
-        headers: {
-            'Content-Type': 'application/json',
-            'Content-Disposition': `attachment; filename=${_project_SM_}-${fileName}-xray.json`,
-            'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
-            'Pragma': 'no-cache',
-            'Expires': '0'
-        }
-    });
-}
-
-function modifyOutbound(outbound: Outbound, tag: string, dialerProxy?: string): Outbound {
-    const newOutbound = structuredClone(outbound);
-    newOutbound.tag = tag;
-
-    if (dialerProxy && newOutbound.streamSettings?.sockopt) {
-        newOutbound.streamSettings.sockopt.dialerProxy = dialerProxy;
-    }
-
-    return newOutbound;
-}

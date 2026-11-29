@@ -6,9 +6,8 @@ export type Protocol =
     | 'socks5'
     | 'ss'
     | 'vless'
-    | 'trojan'
     | 'vmess'
-    | 'wireguard';
+;
 
 export type Fingerprint =
     | 'chrome'
@@ -179,32 +178,6 @@ export type VmessOutbound = BaseOutbound & OptionalIntersection<{
     'packet-encoding'?: '';
 }, TLS> & Transport;
 
-export type TrojanOutbound = BaseOutbound & {
-    'password': string;
-} & TLS & Transport;
-
-export interface AmneziaOpts {
-    'jc': number;
-    'jmin': number;
-    'jmax': number;
-    'H1': 1;
-    'H2': 2;
-    'H3': 3;
-    'H4': 4;
-}
-
-export interface WireguardOutbound extends BaseOutbound {
-    'ip': string;
-    'ipv6': string;
-    'private-key': string;
-    'public-key': string;
-    'allowed-ips': string[]
-    'reserved': number[];
-    'udp': true;
-    'mtu': 1280;
-    'amnezia-wg-option'?: AmneziaOpts;
-}
-
 export interface Selector {
     'name': string;
     'type': 'select';
@@ -226,10 +199,8 @@ export type Outbound =
     | ShadowsocksOutbound
     | VlessOutbound
     | VmessOutbound
-    | TrojanOutbound
-    | WireguardOutbound;
-
-export type ChainOutbound = Exclude<Outbound, WireguardOutbound>;
+;
+export type ChainOutbound = Outbound;
 
 export interface RuleProvider {
     'type': 'http';

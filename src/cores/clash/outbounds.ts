@@ -1,5 +1,4 @@
-import { WarpAccount } from '#types/settings';
-import { isHttps, generateWsPath, parseHostPort, selectSniHost, base64ToDecimal } from '@utils';
+import { isHttps, generateWsPath, selectSniHost } from '@utils';
 import { getSettings } from '@settings';
 import {
     BaseOutbound,
@@ -7,15 +6,12 @@ import {
     SocksOutbound,
     ShadowsocksOutbound,
     VlessOutbound,
-    TrojanOutbound,
-    WireguardOutbound,
     WsOpts,
     GrpcOpts,
     HttpOpts,
     VmessOutbound,
     TLS,
     Transport,
-    AmneziaOpts,
     Network,
     Fingerprint,
     URLTest,
@@ -50,15 +46,13 @@ function buildOutbound<T>(
 }
 
 export function buildWebsocketOutbound(
-    protocol: string,
     remark: string,
     address: string,
     port: number,
     domain: string
-): VlessOutbound | TrojanOutbound | null {
+): VlessOutbound {
     const {
         vlUUID,
-        trPass,
         fingerprint,
         enableTFO,
         enableIPv6,
@@ -68,11 +62,9 @@ export function buildWebsocketOutbound(
     } = getSettings();
 
     const isTLS = isHttps(port) || address === upstreamServer;
-    if (protocol === _TR_ && !isTLS) return null;
     const { host, sni, allowInsecure } = selectSniHost(address, domain);
 
     const tls = isTLS ? buildTLS(
-        protocol,
         'tls',
         allowInsecure,
         sni,
@@ -82,70 +74,13 @@ export function buildWebsocketOutbound(
         fingerprint
     ) : {};
 
-    const transport = buildTransport('ws', undefined, generateWsPath(protocol), host, undefined, 2560);
+    const transport = buildTransport('ws', undefined, generateWsPath(), host, undefined, 2560);
 
-    if (protocol === _VL_) return buildOutbound<VlessOutbound>(remark, protocol, address, port, enableIPv6, enableTFO, tls, transport, {
+    return buildOutbound<VlessOutbound>(remark, _VL_, address, port, enableIPv6, enableTFO, tls, transport, {
         'uuid': vlUUID,
         'packet-encoding': '',
         'encryption': ''
     });
-
-    return buildOutbound<TrojanOutbound>(remark, protocol, address, port, enableIPv6, enableTFO, tls, transport, {
-        'password': trPass
-    });
-}
-
-export function buildWarpOutbound(
-    warpAccount: WarpAccount,
-    remark: string,
-    endpoint: string,
-    chain: string,
-    isPro: boolean
-): WireguardOutbound {
-    const {
-        amneziaNoiseCount,
-        amneziaNoiseSizeMin,
-        amneziaNoiseSizeMax,
-        enableIPv6,
-        warpReservedBytes
-    } = getSettings();
-
-    const {
-        warpIPv6,
-        reserved,
-        publicKey,
-        privateKey
-    } = warpAccount;
-
-    const { host, port } = parseHostPort(endpoint, false);
-    const ipVersion = enableIPv6 ? 'ipv4-prefer' : 'ipv4';
-    const reservedBytes = warpReservedBytes ? base64ToDecimal(reserved) : [0, 0, 0];
-
-    return {
-        'name': remark,
-        'type': 'wireguard',
-        'ip': '172.16.0.2/32',
-        'ipv6': warpIPv6,
-        'ip-version': ipVersion,
-        'private-key': privateKey,
-        'server': chain ? '162.159.192.1' : host,
-        'port': chain ? 2408 : port,
-        'public-key': publicKey,
-        'allowed-ips': ['0.0.0.0/0', '::/0'],
-        'reserved': reservedBytes,
-        'udp': true,
-        'mtu': 1280,
-        'dialer-proxy': chain || undefined,
-        'amnezia-wg-option': isPro ? {
-            'jc': amneziaNoiseCount,
-            'jmin': amneziaNoiseSizeMin,
-            'jmax': amneziaNoiseSizeMax,
-            'H1': 1,
-            'H2': 2,
-            'H3': 3,
-            'H4': 4
-        } satisfies AmneziaOpts : undefined
-    };
 }
 
 export function buildChainOutbound(): ChainOutbound | undefined {
@@ -165,7 +100,7 @@ export function buildChainOutbound(): ChainOutbound | undefined {
     const ed = searchParams.get('ed');
     const earlyData = ed ? +ed : undefined;
 
-    const tls = buildTLS(protocol, security, false, sni || server, false, undefined, alpn, fp, pbk, sid);
+    const tls = buildTLS(security, false, sni || server, false, undefined, alpn, fp, pbk, sid);
     const transport = buildTransport(type, headerType, path, host, serviceName, earlyData);
 
     switch (protocol) {
@@ -201,11 +136,7 @@ export function buildChainOutbound(): ChainOutbound | undefined {
                 'alterId': aid
             });
 
-        case _TR_:
-            if (security === 'none') return undefined;
-            return buildOutbound<TrojanOutbound>('', _TR_, server, port, false, false, tls, transport, {
-                'password': password
-            });
+
 
         default:
             return undefined;
@@ -215,21 +146,19 @@ export function buildChainOutbound(): ChainOutbound | undefined {
 export function buildUrlTest(
     name: string,
     proxies: string[],
-    isWarp: boolean
 ): URLTest {
-    const { warpBestPingInterval, bestPingInterval } = getSettings();
+    const { bestPingInterval } = getSettings();
     return {
         'name': name,
         'type': 'url-test',
         'proxies': proxies,
         'url': 'https://www.gstatic.com/generate_204',
-        'interval': isWarp ? warpBestPingInterval : bestPingInterval,
+        'interval': bestPingInterval,
         'tolerance': 50
     };
 }
 
 function buildTLS(
-    protocol: string,
     security: 'tls' | 'reality' | 'none',
     allowInsecure: boolean,
     sni: string,
@@ -243,7 +172,7 @@ function buildTLS(
     if (!['tls', 'reality'].includes(security)) return {};
     const common: TLS = {
         'tls': true,
-        [protocol === _TR_ ? 'sni' : 'servername']: sni,
+        'servername': sni,
         'client-fingerprint': fingerprint === 'randomized' ? 'random' : fingerprint,
         'skip-cert-verify': allowInsecure
     };

@@ -3,11 +3,10 @@ import { DNS, DnsHosts, FakeDNS } from '#types/clash';
 import { isDomain, getDomain, accDnsRules } from '@utils';
 import { getSettings } from '@settings';
 
-export async function buildDNS(isChain: boolean, isWarp: boolean, isPro: boolean): Promise<DNS> {
+export async function buildDNS(isChain: boolean): Promise<DNS> {
     const {
         localDNS,
         remoteDNS,
-        warpRemoteDNS,
         antiSanctionDNS,
         chainProxyParams,
         remoteDnsHost,
@@ -17,21 +16,17 @@ export async function buildDNS(isChain: boolean, isWarp: boolean, isPro: boolean
     } = getSettings();
 
     const finalLocalDNS = localDNS === 'localhost' ? 'system' : `${localDNS}#DIRECT`;
-    const proSign = isPro ? 'Pro ' : '';
-    const remoteDnsDetour = isWarp
-        ? `💦 Warp ${proSign}- Best Ping 🚀`
-        : isChain ? '💦 Best Ping 🚀' : '✅ Selector';
-
-    const finalRemoteDNS = `${isWarp ? warpRemoteDNS : remoteDNS}#${remoteDnsDetour}`;
+    const remoteDnsDetour = isChain ? '💦 Best Ping 🚀' : '✅ Selector';
+    const finalRemoteDNS = `${remoteDNS}#${remoteDnsDetour}`;
     const hosts: DnsHosts = {};
     const nameserverPolicy: Record<string, string> = {};
 
-    if (isChain && !isWarp) {
+    if (isChain) {
         const { server } = chainProxyParams;
         if (isDomain(server)) nameserverPolicy[server] = finalRemoteDNS;
     }
 
-    if (remoteDnsHost.isDomain && !isWarp) {
+    if (remoteDnsHost.isDomain) {
         const { ipv4, ipv6, host } = remoteDnsHost;
         hosts[host] = ipv4.concatIf(enableIPv6, ipv6);
     }

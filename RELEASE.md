@@ -1,3 +1,18 @@
+# 🎉 BPB Panel 5.2.0
+
+## Simplification
+
+- Removed the panel's private DoH endpoint and its settings. Client-side Remote DNS options, including DoH, remain available.
+- Removed Warp and Warp Pro subscriptions, WireGuard configuration generation and related settings.
+- Removed Trojan transport and Trojan Chain Proxy support. VLESS remains the panel's only built-in proxy protocol.
+- Simplified the panel, settings migration, subscription generation and documentation.
+- Removed injected random no-op code from generated Workers.
+- Preserved Fragment, Xray UDP Noise, routing, Chain Proxy for supported protocols and Telegram Web Proxy.
+
+---
+
+## Previous release notes
+
 # 🎉 BPB Next Generation
 
 This version can only be deployed using [ONE-CLICK online BPB Wizard](https://wizard.bpb-panel.workers.dev) and you can UPDATE and DELETE your panel from panel itself!
@@ -84,3 +99,4 @@ First time contributors: @javadSharifi @gbcwror @doublepleat
 
 > [!NOTE]
 > These days Fragment on some ISPs stopped working in Iran, you can change `Fragment packet` to `1-1` instead of `tlshello` and test, also you can try to change `Fragment mode` to bypass Iran firewall.
+

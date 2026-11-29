@@ -6,7 +6,6 @@ import { getSettings } from '@settings';
 export async function buildDNS(
     outboundAddrs: string[],
     isWorkerLess: boolean,
-    isWarp: boolean,
     domainToStaticIPs?: string,
     customDns?: string,
     customDnsHosts?: string[]
@@ -14,7 +13,6 @@ export async function buildDNS(
     const {
         localDNS,
         remoteDNS,
-        warpRemoteDNS,
         antiSanctionDNS,
         remoteDnsHost,
         enableIPv6,
@@ -25,7 +23,7 @@ export async function buildDNS(
     const servers: DnsServer[] = [];
     const fakeDnsDomains = [];
 
-    if (remoteDnsHost.isDomain && !isWorkerLess && !isWarp) {
+    if (remoteDnsHost.isDomain && !isWorkerLess) {
         const { ipv4, ipv6, host } = remoteDnsHost;
         hosts[host] = ipv4.concatIf(enableIPv6, ipv6);
     }
@@ -36,7 +34,7 @@ export async function buildDNS(
     }
 
     let skipFallback = true;
-    let finalRemoteDNS = isWarp ? warpRemoteDNS : remoteDNS;
+    let finalRemoteDNS = remoteDNS;
 
     if (isWorkerLess) {
         finalRemoteDNS = `https://${customDns}/dns-query`;
@@ -101,7 +99,7 @@ export async function buildDNS(
     return {
         hosts: hosts.omitEmpty(),
         servers,
-        queryStrategy: isWarp && !enableIPv6 ? 'UseIPv4' : 'UseIP',
+        queryStrategy: 'UseIP',
         tag: 'dns'
     };
 }

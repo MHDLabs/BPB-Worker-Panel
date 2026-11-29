@@ -1,12 +1,8 @@
-# :material-cog-outline:{ .md .middle } VLESS and Trojan settings
+# :material-cog-outline:{ .md .middle } VLESS settings
 
 ## VLESS UUID
 
 The UUID is used for VLESS configs. Changing it will disconnect all of users.
-
-## Trojan Password
-
-This is used for Trojan connection. Changing it will disconnect all of users.
 
 ## Remote DNS
 
@@ -30,7 +26,6 @@ As noted, a Proxy IP fixes the IP for Cloudflare target addresses, but node IPs 
 
 * VLESS
 * VMess
-* Trojan
 * Shadowsocks
 * Socks
 * Http
@@ -58,7 +53,7 @@ As noted, a Proxy IP fixes the IP for Cloudflare target addresses, but node IPs 
     Shadowsocks cannot have any transport like websocket, grpc... and cannot have TLS.
 
 !!! warning
-    VLESS, VMess and Trojan configs with `randomized` ALPN values are incompatible with Clash due to lack of Fingerprint
+    VLESS and VMess configs with `randomized` ALPN values are incompatible with Clash due to lack of Fingerprint
 
 This setting applies to **Normal** and **Fragment** subscriptions. After applying, update the subscription. The chained configs will be added alongside original configs using 🔗 icon. This way, when Chain Proxy stops working, you still have access to original configs.
 
@@ -73,10 +68,6 @@ For non-**Normal** subscription, you may want to use clean IPs. The panel includ
     When using **Fragment**, Clean IPs do not play a significant role, but some ISPs, like Rightel, may still require them.
 
 To add custom configs alongside default ones, enter clean IPs or domains as shown in the section image and click **Apply**. Updated subscription will import these new configs, which are also added to **Best Ping** and **Best Fragment** configs.
-
-## Protocol Selection
-
-Enable either or both **VLESS** and **Trojan** protocols.
 
 ## Port Selection
 

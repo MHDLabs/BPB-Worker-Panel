@@ -52,7 +52,7 @@
     Turn off `Prefer IPv6` in settings.  
 
 ??? question "Why don't Telegram calls or Clubhouse work?"
-    Cloudflare can't properly handle the UDP traffic. There is currently no effective solution. Use Warp configs instead.
+    Worker-based VLESS does not provide general UDP forwarding. This includes services that require arbitrary UDP traffic, such as voice and video calls.
 
 ??? question "I forgot the panel password. What should I do?"
     Go to your Cloudflare dashboard, find the KV created for Worker or Pages, click view, go to the KV Pairs section. In the table, you’ll see a `pwd` key — the value next to it is your password.  

@@ -17,7 +17,6 @@ export interface KvSettings {
     customCdnHost: string;
     customCdnSni: string;
     bestPingInterval: number;
-    protocols: string;
     ports: number[];
     fingerprint: Fingerprint;
     enableTFO: boolean;
@@ -49,28 +48,13 @@ export interface KvSettings {
     bypassLenovo: boolean;
     blockAds: boolean;
     blockPorn: boolean;
-    blockUDP443: boolean;
     blockMalware: boolean;
     blockPhishing: boolean;
     blockCryptominers: boolean;
     customBypassRules: string[];
     customBlockRules: string[];
     customBypassSanctionRules: string[];
-    warpRemoteDNS: string;
-    warpEndpoints: string[];
-    warpBestPingInterval: number;
-    warpReservedBytes: boolean;
     xrayUdpNoises: XrUdpNoise[];
-    knockerNoiseMode: string;
-    knockerNoiseCountMin: number;
-    knockerNoiseCountMax: number;
-    knockerNoiseSizeMin: number;
-    knockerNoiseSizeMax: number;
-    knockerNoiseDelayMin: number;
-    knockerNoiseDelayMax: number;
-    amneziaNoiseCount: number;
-    amneziaNoiseSizeMin: number;
-    amneziaNoiseSizeMax: number;
     customSubs: string[];
     customConfigs: string[];
     remoteSettings: string;
@@ -87,13 +71,11 @@ export interface EmbededSettings {
     accEmail: string;
     apiToken: string;
     vlUUID: string;
-    trPass: string;
     securePath: string;
     proxyIpMode: string;
     proxyIPs: string[];
     prefixes: string[];
     fallback: string;
-    dohUrl: string;
     mainDomain: string;
     deployType?: string;
 }
@@ -111,7 +93,6 @@ export interface SharedSettings extends
         | 'proxyIPs'
         | 'prefixes'
         | 'fallback'
-        | 'dohUrl'
     >,
     Omit<KvSettings,
         | 'remoteSettings'
@@ -164,20 +145,13 @@ export interface XrUdpNoise {
     count: number;
 }
 
-export interface WarpAccount {
-    privateKey: string;
-    publicKey: string;
-    warpIPv6: string;
-    reserved: string;
-}
-
 interface ClientCategory {
-    core: 'xray' | 'xray-knocker' | 'sing-box' | 'clash' | 'wireguard' | 'amnezia';
+    core: 'xray' | 'sing-box' | 'clash';
     clients: string[];
 }
 
 export interface SubsCategory {
-    label: 'Normal' | 'Fragment' | 'Raw' | 'Warp' | 'Warp Pro';
+    label: 'Normal' | 'Fragment' | 'Raw';
     categories: ClientCategory[];
 }
 

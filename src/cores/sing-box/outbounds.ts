@@ -1,10 +1,7 @@
-import { WarpAccount } from '#types/settings';
 import { getSettings } from '@settings';
 import {
     isHttps,
-    base64ToDecimal,
     generateWsPath,
-    parseHostPort,
     selectSniHost,
     isDomain
 } from '@utils';
@@ -15,8 +12,6 @@ import {
     SocksOutbound,
     ShadowsocksOutbound,
     VlessOutbound,
-    TrojanOutbound,
-    WireguardEndpoint,
     VmessOutbound,
     HttpTransport,
     WsTransport,
@@ -55,16 +50,14 @@ function buildOutbound<T>(
 }
 
 export function buildWebsocketOutbound(
-    protocol: string,
     remark: string,
     address: string,
     port: number,
     domain: string,
     isFragment: boolean
-): VlessOutbound | TrojanOutbound {
+): VlessOutbound {
     const {
         vlUUID,
-        trPass,
         fingerprint,
         enableTFO,
         enableECH,
@@ -73,7 +66,7 @@ export function buildWebsocketOutbound(
     } = getSettings();
 
     const { host, sni, allowInsecure } = selectSniHost(address, domain);
-    const transport = buildTransport('ws', 'none', generateWsPath(protocol), host, undefined, 2560);
+    const transport = buildTransport('ws', 'none', generateWsPath(), host, undefined, 2560);
     const tls = isHttps(port) || address === upstreamServer
         ? buildTLS(
             'tls',
@@ -86,61 +79,11 @@ export function buildWebsocketOutbound(
             fingerprint
         ) : undefined;
 
-    if (protocol === _VL_) return buildOutbound<VlessOutbound>(remark, protocol, address, port, enableTFO, {
+    return buildOutbound<VlessOutbound>(remark, _VL_, address, port, enableTFO, {
         uuid: vlUUID,
         packet_encoding: '',
         network: 'tcp'
     }, tls, transport);
-
-    return buildOutbound<TrojanOutbound>(remark, protocol, address, port, enableTFO, {
-        password: trPass,
-        network: 'tcp'
-    }, tls, transport);
-}
-
-export function buildWarpOutbound(
-    warpAccount: WarpAccount,
-    remark: string,
-    endpoint: string,
-    chain?: string
-): WireguardEndpoint {
-    const { host, port } = parseHostPort(endpoint, false);
-    const { warpReservedBytes } = getSettings();
-    const {
-        warpIPv6,
-        reserved,
-        publicKey,
-        privateKey
-    } = warpAccount;
-
-    const reservedBytes = warpReservedBytes ? base64ToDecimal(reserved) : [0, 0, 0];
-    const address = chain ? '162.159.192.1' : host;
-    
-    return {
-        tag: remark,
-        detour: chain || undefined,
-        type: 'wireguard',
-        address: [
-            '172.16.0.2/32',
-            warpIPv6
-        ],
-        mtu: 1280,
-        peers: [
-            {
-                address,
-                port: chain ? 2408 : port,
-                public_key: publicKey,
-                reserved: reservedBytes,
-                allowed_ips: [
-                    '0.0.0.0/0',
-                    '::/0'
-                ],
-                persistent_keepalive_interval: 5
-            }
-        ],
-        private_key: privateKey,
-        domain_resolver: isDomain(address) ? 'dns-direct' : undefined
-    } satisfies WireguardEndpoint;
 }
 
 export function buildChainOutbound(): ChainOutbound | undefined {
@@ -199,11 +142,7 @@ export function buildChainOutbound(): ChainOutbound | undefined {
                 network: 'tcp'
             }, tls, transport, true);
 
-        case _TR_:
-            return buildOutbound<TrojanOutbound>('', protocol, server, port, false, {
-                password: password,
-                network: 'tcp'
-            }, tls, transport, true);
+
 
         default:
             return undefined;
@@ -212,17 +151,16 @@ export function buildChainOutbound(): ChainOutbound | undefined {
 
 export function buildUrlTest(
     tag: string,
-    outboundTags: string[],
-    isWarp: boolean
+    outboundTags: string[]
 ): URLTest {
-    const { warpBestPingInterval, bestPingInterval } = getSettings();
+    const { bestPingInterval } = getSettings();
     return {
         type: 'urltest',
         tag,
         outbounds: outboundTags,
         url: 'https://www.gstatic.com/generate_204',
         interrupt_exist_connections: false,
-        interval: isWarp ? `${warpBestPingInterval}s` : `${bestPingInterval}s`
+        interval: `${bestPingInterval}s`
     };
 }
 

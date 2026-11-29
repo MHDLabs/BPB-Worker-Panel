@@ -1,10 +1,9 @@
-import { getClNormalConfig, getClWarpConfig } from '@cores/clash/configs';
+import { getClNormalConfig } from '@cores/clash/configs';
 import { getURLConfigs } from '@cores/common';
-import { getSbCustomConfig, getSbWarpConfig } from '@cores/sing-box/configs';
-import { getXrCustomConfigs, getXrWarpConfigs } from '@cores/xray/configs';
+import { getSbCustomConfig } from '@cores/sing-box/configs';
+import { getXrCustomConfigs } from '@cores/xray/configs';
 import { setSettings, getGlobals, getKvSettings, getSharedSettings } from '@settings';
 import { fallback } from './utils';
-import { getWireguardConfigs } from '@cores/wireguard';
 import { HttpStatus } from '@common';
 import { SharedSettings } from '#types/settings';
 
@@ -46,42 +45,6 @@ export async function handleSubscriptions(request: Request, env: Env): Promise<R
 
                 case 'sing-box':
                     return getSbCustomConfig(true);
-
-                default:
-                    break;
-            }
-
-        case 'warp':
-            switch (client) {
-                case 'xray':
-                    return getXrWarpConfigs(false, false);
-
-                case 'sing-box':
-                    return getSbWarpConfig();
-
-                case 'clash':
-                    return getClWarpConfig(false);
-
-                case 'wireguard':
-                    return getWireguardConfigs(false);
-
-                default:
-                    break;
-            }
-
-        case 'warp-pro':
-            switch (client) {
-                case 'xray':
-                    return getXrWarpConfigs(true, false);
-
-                case 'xray-knocker':
-                    return getXrWarpConfigs(true, true);
-
-                case 'clash':
-                    return getClWarpConfig(true);
-
-                case 'amnezia':
-                    return getWireguardConfigs(true);
 
                 default:
                     break;

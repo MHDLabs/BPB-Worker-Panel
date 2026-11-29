@@ -6,9 +6,7 @@ export type Protocol =
     | 'socks'
     | 'shadowsocks'
     | 'vless'
-    | 'trojan'
     | 'vmess'
-    | 'wireguard'
     | 'dns'
     | 'freedom'
     | 'blackhole';
@@ -333,30 +331,6 @@ export interface VmessSettings {
     }];
 }
 
-export interface TrojanSettings {
-    servers: [{
-        address: string;
-        port: number;
-        password: string;
-    }];
-}
-
-export interface WireguardSettings {
-    address: string[];
-    mtu: 1280;
-    peers: [{
-        endpoint: string;
-        publicKey: string;
-        keepAlive: number;
-    }];
-    reserved: number[];
-    secretKey: string;
-    wnoise?: string;
-    wnoisecount?: string;
-    wpayloadsize?: string;
-    wnoisedelay?: string;
-}
-
 type OutboundSettings =
     | DnsOutSettings
     | BlockholeSettings
@@ -364,9 +338,7 @@ type OutboundSettings =
     | HttpSocksSettings
     | ShadowsocksSettings
     | VlessSettings
-    | VmessSettings
-    | TrojanSettings
-    | WireguardSettings;
+    | VmessSettings;
 
 export interface Outbound {
     protocol: Protocol;

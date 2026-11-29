@@ -132,8 +132,6 @@ function renderPanel(proxySettings, tgSettings, subscriptions, clients) {
         }, 1000);
     }
 
-    const dohUrl = new URL(`./dns-query`, window.location.href);
-    document.getElementById('doh').textContent = dohUrl.href;
     loadTelegramProxyLink();
     document.getElementById('fetchSettingsBtn').disabled = !remoteSettings;
 
@@ -330,11 +328,6 @@ function copyToClipboard(url) {
         .catch(error => console.error('Failed to copy:', error));
 }
 
-function copyDoh() {
-    const url = document.getElementById('doh').textContent;
-    copyToClipboard(url);
-}
-
 async function dlUrl(subUrl) {
     const url = new URL(subUrl);
     window.location.href = url.protocol === 'sing-box:' ? url.searchParams.get('url') : subUrl;
@@ -429,29 +422,6 @@ async function fetchSettings(remoteUrl) {
     return JSON.parse(atob(data));
 }
 
-async function renewWarpAccounts(btn) {
-    const confirm = await notify('confirm', 'Renew Warp Accounts', ['Are you sure?'])
-    if (!confirm) return;
-    const icons = startWaiting(btn, '', '');
-
-    try {
-        const response = await fetch('./panel/update-warp', { method: 'POST', credentials: 'include' });
-        const { success, status, message } = await response.json();
-
-        if (!success) {
-            notify('error', 'Renew Warp Accounts', ['An error occured, Please try again later.']);
-            throw new Error(`status ${status} - ${message}`);
-        }
-
-        notify('success', 'Renew Warp Accounts', ['Warp accounts updated successfully!']);
-    } catch (error) {
-        console.error('Updating Warp configs error:', error)
-        notify('error', 'Renew Warp Accounts', ['Failed to renew Warp accounts.']);
-    } finally {
-        stopWaiting(icons);
-    }
-}
-
 async function handleRiskyRules(event) {
     if (event.target.checked) {
         const proceed = await notify('confirm', 'Geo asset files', [
@@ -500,7 +470,6 @@ async function resetSettings(btn) {
         [
             'This will reset all settings except:',
             '+ VLESS UUID',
-            '+ Trojan password',
             '+ Panel - Subscriptions path\n',
             'Are you sure?'
         ]
@@ -855,13 +824,6 @@ function randBase64(minBytes, maxBytes) {
     return btoa(String.fromCharCode(...randBytes(minBytes, maxBytes)));
 }
 
-function randPassword() {
-    const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@$&*_-+;:,.';
-    const trPass = document.getElementById('trPass');
-    trPass.value = randString(charset, 16, 32);
-    handleProxyFormChanges();
-}
-
 function randPath() {
     const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
     const securePath = document.getElementById('securePath');
@@ -1152,12 +1114,9 @@ function renderSubscriptions(subscriptions) {
             const url = generateSubUrl(type, core, label);
             const ctaSection = elm('td');
 
-            const wgCore = ['wireguard', 'amnezia'].includes(core);
-            if (!wgCore) {
-                const qrBtn = elm('button', { title: 'Display QR code', onclick: () => showQRCode(url) }, createIcon('qr_code'));
-                const copyBtn = elm('button', { title: 'Copy subscription URL', onclick: () => copyToClipboard(url) }, createIcon('content_copy'));
-                ctaSection.append(qrBtn, copyBtn);
-            }
+            const qrBtn = elm('button', { title: 'Display QR code', onclick: () => showQRCode(url) }, createIcon('qr_code'));
+            const copyBtn = elm('button', { title: 'Copy subscription URL', onclick: () => copyToClipboard(url) }, createIcon('content_copy'));
+            ctaSection.append(qrBtn, copyBtn);
 
             if (type !== 'raw') {
                 const dlBtn = elm('button', { title: 'Download config', onclick: () => dlUrl(url) }, createIcon('download'));
