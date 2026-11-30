@@ -327,3 +327,13 @@ export async function getXrCustomConfigs(isFragment: boolean): Promise<Response>
     });
 }
 
+function modifyOutbound(outbound: Outbound, tag: string, dialerProxy?: string): Outbound {
+    const newOutbound = structuredClone(outbound);
+    newOutbound.tag = tag;
+
+    if (dialerProxy && newOutbound.streamSettings?.sockopt) {
+        newOutbound.streamSettings.sockopt.dialerProxy = dialerProxy;
+    }
+
+    return newOutbound;
+}

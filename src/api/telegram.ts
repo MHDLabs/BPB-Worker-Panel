@@ -262,7 +262,7 @@ function buildDocUrl(type: string, app: string): string | null {
     const baseType = `${type}-${app}`;
     const ext = 'json';
 
-    docUrl.pathname = `${url.pathname}/${_project_SM_}-${configType}.${ext}`;
+    docUrl.pathname = `${url.pathname}/${_project_SM_}-${baseType}.${ext}`;
     docUrl.searchParams.set('nocache', Date.now().toString());
 
     return docUrl.href;
