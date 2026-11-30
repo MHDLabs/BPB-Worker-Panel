@@ -138,6 +138,7 @@ export async function updateDataset(env: Env, newSettings?: Partial<PanelSetting
             ['bypassLenovo'],
             ['blockAds'],
             ['blockPorn'],
+            ['blockUDP443'],
             ['blockMalware'],
             ['blockPhishing'],
             ['blockCryptominers'],

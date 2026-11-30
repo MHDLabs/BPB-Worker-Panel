@@ -188,6 +188,7 @@ let kvSettings: KvSettings = {
     bypassLenovo: false,
     blockAds: false,
     blockPorn: false,
+    blockUDP443: false,
     blockMalware: false,
     blockPhishing: false,
     blockCryptominers: false,

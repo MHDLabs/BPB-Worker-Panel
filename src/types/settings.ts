@@ -48,6 +48,7 @@ export interface KvSettings {
     bypassLenovo: boolean;
     blockAds: boolean;
     blockPorn: boolean;
+    blockUDP443: boolean;
     blockMalware: boolean;
     blockPhishing: boolean;
     blockCryptominers: boolean;

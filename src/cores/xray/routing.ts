@@ -8,6 +8,7 @@ export function buildRoutingRules(
     isBalancer: boolean,
     isWorkerless: boolean,
 ): RoutingRule[] {
+    const { blockUDP443 } = getSettings();
     const rules: RoutingRule[] = [
         {
             inboundTag: [
@@ -38,6 +39,8 @@ export function buildRoutingRules(
 
     if (!isWorkerless) {
         addRoutingRule(rules, undefined, undefined, undefined, undefined, 'udp', undefined, 'block', false);
+    } else if (blockUDP443) {
+        addRoutingRule(rules, undefined, undefined, undefined, 443, 'udp', undefined, 'block', false);
     }
 
     const geoRules: GeoAsset[] = getGeoAssets();
