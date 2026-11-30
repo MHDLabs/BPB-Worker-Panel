@@ -1,7 +1,6 @@
 import { PanelSettings, TelegramBot } from '#types/settings';
 import { deployPages, deletePagesProject } from '@api/pages';
 import { getUsage } from '@api/usage';
-import { fetchWarpAccounts } from '@api/warp';
 import { deployWorkers, deleteWorker } from '@api/workers';
 import { resetPassword, logout, authenticate } from '@auth';
 import { decompressGzipBase64, respond, HttpStatus, safeError } from '@common';
@@ -36,9 +35,6 @@ export async function handlePanel(request: Request, env: Env): Promise<Response>
 
         case 'panel/my-ip':
             return getMyIP(request);
-
-        case 'panel/update-warp':
-            return updateWarpConfigs(request, env);
 
         case 'panel/update-panel':
             return updatePanel(request, env);
@@ -255,23 +251,3 @@ async function getMyIP(request: Request): Promise<Response> {
     }
 }
 
-async function updateWarpConfigs(request: Request, env: Env): Promise<Response> {
-    if (request.method !== 'POST') return respond(false, HttpStatus.METHOD_NOT_ALLOWED, 'Method not allowed.');
-
-    try {
-        const auth = await authenticate(request, env);
-        if (!auth) {
-            return respond(false, HttpStatus.UNAUTHORIZED, 'Unauthorized or expired session.');
-        }
-
-        await fetchWarpAccounts(env);
-        return respond(true, HttpStatus.OK, 'Warp configs updated successfully!');
-    } catch (error) {
-        console.log(error);
-        return respond(
-            false,
-            HttpStatus.INTERNAL_SERVER_ERROR,
-            `An error occurred while updating Warp configs: ${safeError(error)}`
-        );
-    }
-}

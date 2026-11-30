@@ -219,12 +219,6 @@
                             </div>
                         </div>
                         <div class="form-control">
-                            <label for="dohUrl">Underlying DoH</label>
-                            <div>
-                                <input type="text" id="dohUrl" name="dohUrl">
-                            </div>
-                        </div>
-                        <div class="form-control">
                             <label for="securePath">
                                 Panel - Subscriptions Path<span class="material-symbols-rounded"
                                     onclick="randPath()">refresh</span>
@@ -250,37 +244,15 @@
             <div class="accordion-item">
                 <details>
                     <summary>
-                        <h3>VLESS - Trojan</h3>
+                        <h3>VLESS</h3>
                     </summary>
                     <div class="section">
-                        <div class="form-control">
-                            <label for="protocols">Protocols</label>
-                            <div class="select-wrapper">
-                                <select id="protocols" name="protocols">
-                                    <option value="vless,trojan">VLESS & Trojan</option>
-                                    <option value="vless">VLESS</option>
-                                    <option value="trojan">Trojan</option>
-                                </select>
-                                <span class="material-symbols-rounded">
-                                    keyboard_arrow_down
-                                </span>
-                            </div>
-                        </div>
                         <div class="form-control">
                             <label for="vlUUID">
                                 VLESS UUID<span class="material-symbols-rounded" onclick="randUUID()">refresh</span>
                             </label>
                             <div>
                                 <input type="text" id="vlUUID" name="vlUUID" required>
-                            </div>
-                        </div>
-                        <div class="form-control">
-                            <label for="trPass">
-                                Trojan Password<span class="material-symbols-rounded"
-                                    onclick="randPassword()">refresh</span>
-                            </label>
-                            <div>
-                                <input type="text" id="trPass" name="trPass" required>
                             </div>
                         </div>
                         <div class="form-control">
@@ -452,7 +424,7 @@
                     </div>
                 </details>
                 <a class="help-icon"
-                    href="https://bia-pain-bache.github.io/BPB-Worker-Panel/configuration/vless-trojan/" target="_blank"
+                    href="https://bia-pain-bache.github.io/BPB-Worker-Panel/configuration/vless/" target="_blank"
                     title="Help">
                     <span class="material-symbols-rounded">info</span>
                 </a>
@@ -520,6 +492,15 @@
                                 <input type="number" id="fragmentMaxSplitMax" name="fragmentMaxSplitMax" min="2">
                             </div>
                         </div>
+                        <div id="udp-noise-container" class="container">
+                            <div class="header-container">
+                                <h4><span class="material-symbols-rounded">tune</span> Xray UDP Noise</h4>
+                                <button type="button" class="add-noise" onclick="addNoise(true)">
+                                    <span class="material-symbols-rounded">add_circle</span>
+                                </button>
+                            </div>
+                            <div id="noises" class="section"></div>
+                        </div>
                     </div>
                 </details>
                 <a class="help-icon" href="https://bia-pain-bache.github.io/BPB-Worker-Panel/configuration/fragment/"
@@ -550,151 +531,6 @@
                 </details>
                 <a class="help-icon"
                     href="https://bia-pain-bache.github.io/BPB-Worker-Panel/configuration/external-configs/"
-                    target="_blank" title="Help">
-                    <span class="material-symbols-rounded">info</span>
-                </a>
-            </div>
-
-            <div class="accordion-item">
-                <details>
-                    <summary>
-                        <h3>Warp General</h3>
-                    </summary>
-                    <div class="section">
-                        <div class="form-control">
-                            <label for="warpRemoteDNS">Remote DNS</label>
-                            <div>
-                                <input type="text" id="warpRemoteDNS" name="warpRemoteDNS" required>
-                            </div>
-                        </div>
-                        <div class="form-control">
-                            <label for="warpEndpoints">
-                                Endpoints<a class="url" href="https://github.com/bia-pain-bache/BPB-Warp-Scanner"
-                                    title="Scanner" target="_blank" rel="noopener noreferrer">
-                                    <span class="material-symbols-rounded">open_in_new</span>
-                                </a>
-                            </label>
-                            <div>
-                                <textarea id="warpEndpoints" name="warpEndpoints" rows="1" required></textarea>
-                            </div>
-                        </div>
-                        <div class="form-control">
-                            <label for="warpBestPingInterval">Best Ping Interval</label>
-                            <div>
-                                <input type="number" id="warpBestPingInterval" name="warpBestPingInterval" min="10"
-                                    max="90">
-                            </div>
-                        </div>
-                        <div class="form-control">
-                            <label for="warpReservedBytes">Reserved Bytes</label>
-                            <div class="select-wrapper">
-                                <select id="warpReservedBytes" name="warpReservedBytes">
-                                    <option value="true">Enabled</option>
-                                    <option value="false">Disabled</option>
-                                </select>
-                                <span class="material-symbols-rounded">
-                                    keyboard_arrow_down
-                                </span>
-                            </div>
-                        </div>
-                        <div class="dashboard-action">
-                            <span>Renew Warp Accounts</span>
-                            <button type="button" class="button" onclick="renewWarpAccounts(this)">
-                                <span id="warp-update" class="material-symbols-rounded">autorenew</span>
-                                Renew
-                            </button>
-                        </div>
-                    </div>
-                </details>
-                <a class="help-icon" href="https://bia-pain-bache.github.io/BPB-Worker-Panel/configuration/warp/"
-                    target="_blank" title="Help">
-                    <span class="material-symbols-rounded">info</span>
-                </a>
-            </div>
-
-            <div class="accordion-item">
-                <details>
-                    <summary>
-                        <h3>Warp PRO</h3>
-                    </summary>
-                    <div class="section">
-                        <div class="container">
-                            <div class="section">
-                                <h4><span class="material-symbols-rounded">tune</span> MahsaNG Noise</h4>
-                                <div class="form-control">
-                                    <label for="knockerNoiseMode">Mode</label>
-                                    <div>
-                                        <input type="text" id="knockerNoiseMode" name="knockerNoiseMode"
-                                            title="Fill in 'none', 'quic', 'random', or any HEX string like 'ee0000000108aaaa'"
-                                            required>
-                                    </div>
-                                </div>
-                                <div class="form-control">
-                                    <label for="knockerNoiseCountMin">Count</label>
-                                    <div class="min-max">
-                                        <input type="number" id="knockerNoiseCountMin" name="knockerNoiseCountMin"
-                                            min="1" required>
-                                        <span>-</span>
-                                        <input type="number" id="knockerNoiseCountMax" name="knockerNoiseCountMax"
-                                            min="1" required>
-                                    </div>
-                                </div>
-                                <div class="form-control">
-                                    <label for="knockerNoiseSizeMin">Size</label>
-                                    <div class="min-max">
-                                        <input type="number" id="knockerNoiseSizeMin" name="knockerNoiseSizeMin" min="1"
-                                            required>
-                                        <span>-</span>
-                                        <input type="number" id="knockerNoiseSizeMax" name="knockerNoiseSizeMax" min="1"
-                                            required>
-                                    </div>
-                                </div>
-                                <div class="form-control">
-                                    <label for="knockerNoiseDelayMin">Delay</label>
-                                    <div class="min-max">
-                                        <input type="number" id="knockerNoiseDelayMin" name="knockerNoiseDelayMin"
-                                            min="1" required>
-                                        <span>-</span>
-                                        <input type="number" id="knockerNoiseDelayMax" name="knockerNoiseDelayMax"
-                                            min="1" required>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="container">
-                            <div class="section">
-                                <h4><span class="material-symbols-rounded">tune</span> Clash - Amnezia Noise</h4>
-                                <div class="form-control">
-                                    <label for="amneziaNoiseCount">Count</label>
-                                    <div>
-                                        <input type="number" id="amneziaNoiseCount" name="amneziaNoiseCount" min="1"
-                                            required>
-                                    </div>
-                                </div>
-                                <div class="form-control">
-                                    <label for="amneziaNoiseSizeMin">Size</label>
-                                    <div class="min-max">
-                                        <input type="number" id="amneziaNoiseSizeMin" name="amneziaNoiseSizeMin" min="1"
-                                            required>
-                                        <span>-</span>
-                                        <input type="number" id="amneziaNoiseSizeMax" name="amneziaNoiseSizeMax" min="1"
-                                            required>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="udp-noise-container" class="container">
-                            <div class="header-container">
-                                <h4><span class="material-symbols-rounded">tune</span> v2ray Noise</h4>
-                                <button type="button" class="add-noise" onclick="addNoise(true)">
-                                    <span class="material-symbols-rounded">add_circle</span>
-                                </button>
-                            </div>
-                            <div id="noises" class="section"></div>
-                        </div>
-                    </div>
-                </details>
-                <a class="help-icon" href="https://bia-pain-bache.github.io/BPB-Worker-Panel/configuration/warp-pro/"
                     target="_blank" title="Help">
                     <span class="material-symbols-rounded">info</span>
                 </a>
@@ -954,20 +790,6 @@
             <button type="button" id="twp-test-btn" class="button twp-btn" onclick="testTelegramProxy(this)">Test</button>
             <button type="button" id="twp-reset-btn" class="button delete twp-btn" onclick="resetTelegramProxySecret(this)">Reset Secret</button>
             <span id="twp-status" class="twp-status" aria-live="polite"></span>
-        </div>
-    </div>
-
-    <div class="form-container container">
-        <h2><span class="material-symbols-rounded">dns</span> DNS over HTTPS</h2>
-        <div class="value-container">
-            <div class="output-container">
-                <span id="doh" class="output"></span>
-            </div>
-            <button class="svg-btn" onclick="copyDoh()">
-                <span class="material-symbols-rounded">
-                    content_copy
-                </span>
-            </button>
         </div>
     </div>
 

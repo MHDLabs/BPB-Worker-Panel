@@ -4,7 +4,6 @@ import {
     generateRemark,
     generateWsPath,
     getConfigAddresses,
-    getProtocols,
     isBase64,
     isHttps,
     selectSniHost
@@ -20,31 +19,24 @@ export async function getURLConfigs() {
         customSubs,
         customDomain,
         vlUUID,
-        trPass,
         httpsPorts,
         client,
         mainDomain,
         upstreamParams: { upstreamServer, upstreamPort }
     } = getSettings();
 
-    const buildConfig = (protocol: string, addr: string, port: number, host: string, sni: string, remark: string) => {
+    const buildConfig = (addr: string, port: number, host: string, sni: string, remark: string) => {
         const isTLS = httpsPorts.includes(port) || addr === upstreamServer;
-        const security = isTLS ? 'tls' : 'none';
-        const config = new URL(`${protocol}://config`);
+        const config = new URL(`${_VL_}://config`);
+        config.username = vlUUID;
+        config.searchParams.append('encryption', 'none');
 
-        if (protocol === _VL_) {
-            config.username = vlUUID;
-            config.searchParams.append('encryption', 'none');
-        } else {
-            config.username = trPass;
-        }
-
-        const path = generateWsPath(protocol);
+        const path = generateWsPath();
         config.hostname = addr;
         config.port = port.toString();
         config.searchParams.append('host', host);
         config.searchParams.append('type', 'ws');
-        config.searchParams.append('security', security);
+        config.searchParams.append('security', isTLS ? 'tls' : 'none');
         config.hash = remark;
 
         if (client === 'sing-box') {
@@ -64,10 +56,9 @@ export async function getURLConfigs() {
         return config.href;
     }
 
-    let VLConfs = '', TRConfs = '', chainConfig = '';
+    let VLConfs = '', chainConfig = '';
     let proxyIndex = 1;
     const domains = [mainDomain].concatIf(!!customDomain, customDomain);
-    const protocols = getProtocols();
 
     for (const domain of domains) {
         const totalPorts = ports.filter(port => domain.endsWith('workers.dev') || isHttps(port));
@@ -82,18 +73,8 @@ export async function getURLConfigs() {
                 const { sni, host } = selectSniHost(addr, domain);
                 if ((port === upstreamPort) !== (addr === upstreamServer)) continue;
 
-                if (protocols.includes(_VL_)) {
-                    const remark = generateRemark(proxyIndex, port, addr, _VL_, domain, false, false);
-                    const vlConfig = buildConfig(_VL_, addr, port, host, sni, remark);
-                    VLConfs += `${vlConfig}\n`;
-                }
-
-                if (protocols.includes(_TR_)) {
-                    const remark = generateRemark(proxyIndex, port, addr, _TR_, domain, false, false);
-                    const trConfig = buildConfig(_TR_, addr, port, host, sni, remark);
-                    TRConfs += `${trConfig}\n`;
-                }
-
+                const remark = generateRemark(proxyIndex, port, addr, domain, false, false);
+                VLConfs += `${buildConfig(addr, port, host, sni, remark)}\n`;
                 proxyIndex++;
             }
         }
@@ -114,7 +95,7 @@ export async function getURLConfigs() {
     }
 
     const customConfs = customConfigs.join('\n') + await fetchCustomSubs(customSubs);
-    const configs = base64EncodeUtf8(VLConfs + TRConfs + chainConfig + customConfs);
+    const configs = base64EncodeUtf8(VLConfs + chainConfig + customConfs);
 
     return new Response(configs, {
         status: 200,

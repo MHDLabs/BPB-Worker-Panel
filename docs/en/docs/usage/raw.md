@@ -1,6 +1,6 @@
 # :material-playlist-check:{ .md .middle } Raw subscription
 
-The **Normal** subscription is strongly recommended over this subscription, as it automatically applies all panel settings without requiring manual configuration. Note that almost all of panel settings are not applied to this subscription and must be configured manually in the client.
+The **Normal** subscription is strongly recommended over this subscription, as it automatically applies all panel settings without requiring manual configuration. Note that most panel settings are not applied to this subscription and must be configured manually in the client.
 
 !!! warning
     Raw configs consume more Worker requests compared to `Normal` configs and have more worker errors.

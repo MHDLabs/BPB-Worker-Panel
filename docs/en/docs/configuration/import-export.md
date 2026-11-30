@@ -3,7 +3,7 @@
 Importing or exporting panel settings via Files or BPB Panel peers.
 
 !!! tip "Which settings are shared?"
-    All settings will be exported or imported this way except `VLESS UUID`, `Trojan Password` and `Panel - Subscription Path` for your privacy.
+    All settings will be exported or imported this way except `VLESS UUID` and `Panel - Subscription Path` for your privacy.
 
 ## Remote Settings
 

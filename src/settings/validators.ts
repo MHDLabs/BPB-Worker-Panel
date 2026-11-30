@@ -13,23 +13,18 @@ const validators = [
     validateRemoteDNS,
     validateSanctionDns,
     validateLocalDNS,
-    validateWarpDNS,
     validateCleanIPs,
     validateProxyIPs,
     validateNAT64Prefixes,
-    validateWarpEndpoints,
     validateMinMax,
     validateUpstreamProxy,
     validateChainProxy,
     validateCustomCdn,
-    validateKnockerNoise,
     validateXrayNoises,
     validateCustomRules,
     validateEchConfig,
     validateUUID,
-    validateTrPass,
     validateFallback,
-    validateDoH,
     validatePath,
     validateCustomDomain,
     validateExtSubs,
@@ -125,16 +120,6 @@ function validateSanctionDns(form: PanelSettings, errors: ValidationError[]) {
     }
 }
 
-function validateWarpDNS(form: PanelSettings, errors: ValidationError[]) {
-    const dns = form.warpRemoteDNS;
-    if (!isIPv4(dns)) {
-        errors.push({
-            field: 'Warp Remote DNS',
-            message: ['Only IPv4 address (UDP DNS) is valid for this field.']
-        });
-    }
-}
-
 function validateLocalDNS(form: PanelSettings, errors: ValidationError[]) {
     const dns = form.localDNS;
     if (!isIPv4(dns) && dns !== 'localhost') {
@@ -226,29 +211,11 @@ function validateNAT64Prefixes(form: PanelSettings, errors: ValidationError[]) {
     }
 }
 
-function validateWarpEndpoints(form: PanelSettings, errors: ValidationError[]) {
-    const invalidEndpoints = form.warpEndpoints.filter((value: string) => !isValidHost(value, true));
-    if (invalidEndpoints.length) {
-        errors.push({
-            field: 'Warp Endpoints',
-            message: [
-                'Endpoints should be like IPv4:Port, Domain:Port or [IPv6]:Port.',
-                'Invalid values are:\n',
-                ...invalidEndpoints.map(endpoint => `+ ${endpoint}`)
-            ]
-        });
-    }
-}
-
 function validateMinMax(form: PanelSettings, errors: ValidationError[]) {
     const fields = [
         ['fragmentLengthMin', 'fragmentLengthMax', 'Fragment Length'],
         ['fragmentDelayMin', 'fragmentDelayMax', 'Fragment Delay'],
         ['fragmentMaxSplitMin', 'fragmentMaxSplitMax', 'Fragment Max Split'],
-        ['knockerNoiseCountMin', 'knockerNoiseCountMax', 'MahsaNG Noise Count'],
-        ['knockerNoiseSizeMin', 'knockerNoiseSizeMax', 'MahsaNG Noise Size'],
-        ['knockerNoiseDelayMin', 'knockerNoiseDelayMax', 'MahsaNGNoise Delay'],
-        ['amneziaNoiseSizeMin', 'amneziaNoiseSizeMax', 'Amnezia Noise Size']
     ] as const;
 
     for (const [minId, maxId, field] of fields) {
@@ -268,7 +235,7 @@ function validateChainProxy(form: PanelSettings, errors: ValidationError[]) {
     let chainProxy = form.chainProxy;
     if (!chainProxy) return true;
     const vmRegex = new RegExp(`${_VM_}:\\/\\/.+$`);
-    const othersRegex = new RegExp(`(http|socks|socks5|${_VL_}|${_TR_}|ss):\\/\\/[^\\s@]+@[^\\s:]+:[^\\s]+`);
+    const othersRegex = new RegExp(`(http|socks|socks5|${_VL_}|ss):\\/\\/[^\\s@]+@[^\\s:]+:[^\\s]+`);
     const isVMess = vmRegex.test(chainProxy);
     const isOthers = othersRegex.test(chainProxy);
 
@@ -282,8 +249,7 @@ function validateChainProxy(form: PanelSettings, errors: ValidationError[]) {
                 ' + (socks or socks5 or http)://base64@server:port',
                 ` + ${_VL_}://uuid@server:port...`,
                 ` + ${_VM_}://base64`,
-                ` + ${_TR_}://password@server:port...`,
-                ' + ss://base64@server:port...'
+                                ' + ss://base64@server:port...'
             ]
         });
     }
@@ -300,13 +266,13 @@ function validateChainProxy(form: PanelSettings, errors: ValidationError[]) {
         type = vmConfig.net;
     }
 
-    if ([`${_VL_}:`, `${_TR_}:`, `${_VM_}:`].includes(protocol)) {
+    if ([`${_VL_}:`, `${_VM_}:`].includes(protocol)) {
         if (!username) {
             errors.push({
                 field: 'Chain Proxy',
                 message: [
                     'Invalid Config!',
-                    'Config URL should contain UUID or Password.'
+                    'Config URL should contain a UUID.'
                 ]
             });
         }
@@ -316,7 +282,7 @@ function validateChainProxy(form: PanelSettings, errors: ValidationError[]) {
                 field: 'Chain Proxy',
                 message: [
                     'Invalid Config!',
-                    `${_VL_CAP_}, ${_VM_CAP_} or ${_TR_CAP_} security can be TLS, Reality or None.`
+                    `${_VL_CAP_} or ${_VM_CAP_} security can be TLS, Reality or None.`
                 ]
             });
         }
@@ -326,7 +292,7 @@ function validateChainProxy(form: PanelSettings, errors: ValidationError[]) {
                 field: 'Chain Proxy',
                 message: [
                     'Invalid Config!',
-                    `${_VL_CAP_}, ${_VM_CAP_} or ${_TR_CAP_} transmission can be tcp, ws, grpc or httpupgrade.`
+                    `${_VL_CAP_} or ${_VM_CAP_} transmission can be tcp, ws, grpc or httpupgrade.`
                 ]
             });
         }
@@ -372,19 +338,6 @@ function validateCustomCdn(form: PanelSettings, errors: ValidationError[]) {
                 ]
             });
         }
-    }
-}
-
-function validateKnockerNoise(form: PanelSettings, errors: ValidationError[]) {
-    const regex = /^(none|quic|random|[0-9A-Fa-f]+)$/;
-    if (!regex.test(form.knockerNoiseMode)) {
-        errors.push({
-            field: 'MahsaNG Noise',
-            message: [
-                'Invalid noise mode.',
-                'Please use "none", "quic", "random" or a valid hex value.'
-            ]
-        });
     }
 }
 
@@ -488,41 +441,12 @@ function validateUUID(form: PanelSettings, errors: ValidationError[]) {
     }
 }
 
-function validateTrPass(form: PanelSettings, errors: ValidationError[]) {
-    const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@$&*_-+;:,.';
-    const pass = form.trPass;
-    if (![...pass].every(ch => charset.includes(ch))) {
-        errors.push({
-            field: `${_TR_CAP_} Password`,
-            message: ['Invalid characters!']
-        });
-    }
-}
-
 function validateFallback(form: PanelSettings, errors: ValidationError[]) {
     const fallback = form.fallback;
     if (fallback && !isDomain(fallback)) {
         errors.push({
             field: 'Fallback Domain',
             message: ['It should be a domain!']
-        });
-    }
-}
-
-function validateDoH(form: PanelSettings, errors: ValidationError[]) {
-    const doh = form.dohUrl;
-    let valid = true;
-    try {
-        const { protocol, pathname } = new URL(doh);
-        valid = protocol === 'https:' && pathname.endsWith('/dns-query');
-    } catch {
-        valid = false;
-    }
-
-    if (doh && !valid) {
-        errors.push({
-            field: 'Underlying DoH URL',
-            message: ['It should be like https://Domain-or-IP/dns-query']
         });
     }
 }

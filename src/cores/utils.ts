@@ -50,11 +50,6 @@ export async function fetchDNSRecords(url: string, recordType: number): Promise<
     }
 }
 
-export function getProtocols() {
-    const { protocols } = getSettings();
-    return protocols.split(',');
-}
-
 export async function getConfigAddresses(domain: string, isFragment: boolean): Promise<string[]> {
     const { enableIPv6, customCdnAddrs, cleanIPs } = getSettings();
     const { ipv4, ipv6 } = await resolveDNS(domain, !enableIPv6);
@@ -72,7 +67,6 @@ export function generateRemark(
     index: number,
     port: number,
     address: string,
-    protocol: string,
     domain: string,
     isFragment: boolean,
     isChain: boolean
@@ -80,7 +74,7 @@ export function generateRemark(
     const { cleanIPs, customCdnAddrs, customDomain, upstreamParams: { upstreamServer } } = getSettings();
 
     const chainSign = isChain ? '🔗 ' : '';
-    const protoSign = protocol === _VL_ ? _VL_CAP_ : _TR_CAP_;
+    const protoSign = _VL_CAP_;
 
     const fragmentSign = isFragment ? 'F ' : '';
     const customDomainSign = domain === customDomain ? 'D ' : '';
@@ -119,23 +113,8 @@ export function getRandomString(lengthMin: number, lengthMax: number): string {
     return result;
 }
 
-export function generateWsPath(protocol: string): string {
-    const proto = protocol === _VL_ ? 'vl' : 'tr';
-    return `/${proto}/${getRandomString(16, 32)}`;
-}
-
-export function base64ToDecimal(base64: string): number[] {
-    const binaryString = atob(base64);
-    const hexString = Array
-        .from(binaryString)
-        .map(char => char.charCodeAt(0).toString(16).padStart(2, '0'))
-        .join('');
-
-    const decimalArray = hexString
-        .match(/.{2}/g)!
-        .map(hex => parseInt(hex, 16));
-
-    return decimalArray;
+export function generateWsPath(): string {
+    return `/vl/${getRandomString(16, 32)}`;
 }
 
 export function isDomain(address: string): boolean {
@@ -369,11 +348,6 @@ export function extractProxyParams(chainProxy: string) {
         case _VL_:
             return parseParams(true, {
                 uuid: url.username
-            });
-
-        case _TR_:
-            return parseParams(true, {
-                password: url.username
             });
 
         case _SS_:

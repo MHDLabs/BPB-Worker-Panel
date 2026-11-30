@@ -1,32 +1,37 @@
-import { DnsHost, KvSettings, PanelSettings, TelegramBot, WarpAccount } from '#types/settings';
+import { DnsHost, KvSettings, PanelSettings, TelegramBot } from '#types/settings';
 import { extractProxyParams, extractUpstreamParams, getDomain, resolveDNS } from '@utils';
-import { fetchWarpAccounts } from '@api/warp';
 import { safeError } from '@common';
 import { getKvSettings } from '@settings';
 import { setCustomDomain } from '@main';
 
 export async function getDataset(env: Env): Promise<{
     settings: KvSettings,
-    telegramBot: TelegramBot,
-    warpAccounts: WarpAccount[]
+    telegramBot: TelegramBot
 }> {
-    let settings: KvSettings | null, warpAccounts: WarpAccount[] | null;
+    let settings: KvSettings | null;
     const kvSettings = getKvSettings();
 
     try {
         settings = await env.kv.get('proxySettings', { type: 'json' });
-        warpAccounts = await env.kv.get('warpAccounts', { type: 'json' });
         if (!settings) {
             await env.kv.put('proxySettings', JSON.stringify(kvSettings));
             settings = kvSettings;
         }
 
-        if (!warpAccounts) {
-            warpAccounts = await fetchWarpAccounts(env);
-        }
+
 
         if (VERSION !== settings.panelVersion) {
-            settings = await updateDataset(env);
+            settings = await updateDataset(env, settings);
+            await env.kv.delete('warpAccounts');
+
+            if (/^trojan:/i.test(settings.chainProxy)) {
+                settings = {
+                    ...settings,
+                    chainProxy: '',
+                    chainProxyParams: {}
+                };
+                await env.kv.put('proxySettings', JSON.stringify(settings));
+            }
         }
 
         let telegramBot: TelegramBot | null = await env.kv.get('telegramBot', { type: 'json' });
@@ -37,8 +42,7 @@ export async function getDataset(env: Env): Promise<{
 
         return {
             settings,
-            telegramBot,
-            warpAccounts
+            telegramBot
         };
     } catch (error) {
         console.log(error);
@@ -46,7 +50,7 @@ export async function getDataset(env: Env): Promise<{
     }
 }
 
-export async function updateDataset(env: Env, newSettings?: PanelSettings): Promise<KvSettings> {
+export async function updateDataset(env: Env, newSettings?: Partial<PanelSettings>): Promise<KvSettings> {
     if (!newSettings) {
         const kvSettings = getKvSettings();
         await env.kv.put('proxySettings', JSON.stringify(kvSettings));
@@ -103,7 +107,6 @@ export async function updateDataset(env: Env, newSettings?: PanelSettings): Prom
             ['customCdnHost'],
             ['customCdnSni'],
             ['bestPingInterval'],
-            ['protocols'],
             ['ports'],
             ['fingerprint'],
             ['enableTFO'],
@@ -142,21 +145,7 @@ export async function updateDataset(env: Env, newSettings?: PanelSettings): Prom
             ['customBypassRules'],
             ['customBlockRules'],
             ['customBypassSanctionRules'],
-            ['warpRemoteDNS'],
-            ['warpEndpoints'],
-            ['warpBestPingInterval'],
-            ['warpReservedBytes'],
             ['xrayUdpNoises'],
-            ['knockerNoiseMode'],
-            ['knockerNoiseCountMin'],
-            ['knockerNoiseCountMax'],
-            ['knockerNoiseSizeMin'],
-            ['knockerNoiseSizeMax'],
-            ['knockerNoiseDelayMin'],
-            ['knockerNoiseDelayMax'],
-            ['amneziaNoiseCount'],
-            ['amneziaNoiseSizeMin'],
-            ['amneziaNoiseSizeMax'],
             ['customSubs'],
             ['remoteSettings'],
             ['customConfigs']

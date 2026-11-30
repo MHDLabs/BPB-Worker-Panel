@@ -5,9 +5,7 @@ export type Protocol =
     | 'socks'
     | 'shadowsocks'
     | 'vless'
-    | 'trojan'
     | 'vmess'
-    | 'wireguard'
     | 'selector'
     | 'urltest'
     | 'direct';
@@ -189,13 +187,6 @@ export interface ShadowsocksOutbound extends BaseOutbound {
     network: 'tcp';
 }
 
-export interface TrojanOutbound extends BaseOutbound {
-    password: string;
-    network: 'tcp';
-    tls?: TLS;
-    transport?: Transport
-}
-
 export interface VlessOutbound extends BaseOutbound {
     uuid: string;
     flow?: 'xtls-rprx-vision';
@@ -238,34 +229,10 @@ export type Outbound =
     | ShadowsocksOutbound
     | VlessOutbound
     | VmessOutbound
-    | TrojanOutbound
     | Selector
     | URLTest;
 
 export type ChainOutbound = Exclude<Outbound, Selector | URLTest>;
-
-interface Peer {
-    address: string;
-    port: number;
-    public_key: string;
-    reserved: number[];
-    allowed_ips: [
-        '0.0.0.0/0',
-        '::/0'
-    ];
-    persistent_keepalive_interval: number;
-}
-
-export interface WireguardEndpoint {
-    tag: string;
-    type: 'wireguard';
-    address: string[];
-    mtu: 1280;
-    peers: Peer[];
-    private_key: string;
-    detour?: string;
-    domain_resolver?: string;
-}
 
 interface Log {
     disabled: boolean;
@@ -301,7 +268,6 @@ export interface Config {
     dns: DNS;
     inbounds: Array<TunInbound | MixedInbound>;
     outbounds: Outbound[];
-    endpoints?: WireguardEndpoint[];
     route: Route;
     ntp: NTP;
     experimental: Experimental;

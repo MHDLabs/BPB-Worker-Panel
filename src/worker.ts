@@ -1,4 +1,3 @@
-import { handleDoH } from '@handlers/doh';
 import { renderError } from '@handlers/error';
 import { handleLogin } from '@handlers/login';
 import { handlePanel } from '@handlers/panel';
@@ -35,8 +34,6 @@ export default {
 					return handleSubscriptions(request, env);
 				case `/${securePath}/telegram`:
 					return handleTelegram(request, env);
-				case `/${securePath}/dns-query`:
-					return handleDoH(request);
 				case `/${securePath}/proxy-ip`:
 					return handleProxyIPs(request, env);
 				case `/${securePath}/qrcode`:

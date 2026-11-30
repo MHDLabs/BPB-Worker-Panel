@@ -259,14 +259,10 @@ function buildDocUrl(type: string, app: string): string | null {
     const url = buildSubUrl(type, app);
     const docUrl = new URL(url);
 
-    const configApp = app.replace('xray-knocker', 'mahsang');
-    const baseType = `${type}-${configApp}`;
-    const isWg = ['wireguard', 'amnezia'].includes(app);
+    const baseType = `${type}-${app}`;
+    const ext = 'json';
 
-    const configType = isWg ? `${baseType}-conf` : baseType;
-    const ext = isWg ? 'zip' : 'json';
-
-    docUrl.pathname = `${url.pathname}/${_project_SM_}-${configType}.${ext}`;
+    docUrl.pathname = `${url.pathname}/${_project_SM_}-${baseType}.${ext}`;
     docUrl.searchParams.set('nocache', Date.now().toString());
 
     return docUrl.href;
@@ -347,10 +343,8 @@ async function handleCallback(cq: TgCallbackQuery, token: string, chatId: number
                     const clientUrl = buildClientUrl(typeKey, appInfo.core, subscription.label);
                     const qrUrl = buildQrUrl(typeKey, appInfo.core, subscription.label);
                     const docUrl = buildDocUrl(typeKey, appInfo.core);
-                    const wgClient = ['wireguard', 'amnezia'].includes(appInfo.core);
-
                     const supportedList = appInfo.clients.map(a => `✅ ${a}`).join('\n');
-                    const showUrl = wgClient ? '' : `<code>${clientUrl}</code>\n\n`;
+                    const showUrl = `<code>${clientUrl}</code>\n\n`;
                     const caption = `💦 <b>${_project_} ${subscription.label}</b>\n\n${showUrl}<b>Supported apps:</b>\n\n${supportedList}`;
 
                     const isLast = index === subscription.categories.length - 1;
@@ -360,32 +354,22 @@ async function handleCallback(cq: TgCallbackQuery, token: string, chatId: number
                         }
                     };
 
-                    if (wgClient) {
+                    const hasDocument = typeKey !== 'raw';
+
+                    await tgFetch(token, 'sendPhoto', {
+                        chat_id: chatId,
+                        photo: qrUrl,
+                        caption: caption,
+                        parse_mode: 'HTML',
+                        ...(isLast && !hasDocument && backBtn)
+                    });
+
+                    if (hasDocument) {
                         await tgFetch(token, 'sendDocument', {
                             chat_id: chatId,
                             document: docUrl,
-                            caption: caption,
-                            parse_mode: 'HTML',
                             ...(isLast && backBtn)
                         });
-                    } else {
-                        const hasDocument = typeKey !== 'raw';
-
-                        await tgFetch(token, 'sendPhoto', {
-                            chat_id: chatId,
-                            photo: qrUrl,
-                            caption: caption,
-                            parse_mode: 'HTML',
-                            ...(isLast && !hasDocument && backBtn)
-                        });
-
-                        if (hasDocument) {
-                            await tgFetch(token, 'sendDocument', {
-                                chat_id: chatId,
-                                document: docUrl,
-                                ...(isLast && backBtn)
-                            });
-                        }
                     }
                 }
             }

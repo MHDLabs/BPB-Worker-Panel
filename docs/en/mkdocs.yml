@@ -82,11 +82,9 @@ nav:
     - Admin: configuration/admin-settings.md
     - Telegram Bot: configuration/telegram-bot.md
     - Common: configuration/common.md
-    - VLESS - Trojan: configuration/vless-trojan.md 
+    - VLESS: configuration/vless.md
     - Fragment: configuration/fragment.md
     - External Raw Configs: configuration/external-configs.md
-    - Warp General: configuration/warp.md
-    - Warp PRO: configuration/warp-pro.md
     - Routing rules: configuration/routing-rules.md
     - Import - Export: configuration/import-export.md
   - Usage:
@@ -94,9 +92,6 @@ nav:
     - Normal: usage/normal.md
     - Fragment: usage/fragment.md
     - Raw: usage/raw.md
-    - Warp: usage/warp.md
-    - Warp PRO: usage/warp-pro.md
-    - DoH: usage/doh.md
     - My IP: usage/my-ip.md
     - Supported Clients: usage/supported-clients.md
   - FAQ: faq.md

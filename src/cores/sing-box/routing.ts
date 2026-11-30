@@ -1,10 +1,8 @@
 import { Route, RoutingRule, RuleSet } from '#types/sing-box';
 import { getGeoAssets } from './geo-assets';
 import { accRoutingRules, GeoAsset } from '@utils';
-import { getSettings } from '@settings';
 
-export function buildRoutingRules(isWarp: boolean): Route {
-    const { blockUDP443 } = getSettings();
+export function buildRoutingRules(): Route {
     const rules: RoutingRule[] = [
         {
             ip_cidr: '172.19.0.2',
@@ -31,11 +29,7 @@ export function buildRoutingRules(isWarp: boolean): Route {
         }
     ];
 
-    if (!isWarp) {
-        addRoutingRule(rules, 'reject', undefined, undefined, undefined, undefined, 'udp');
-    } else if (blockUDP443) {
-        addRoutingRule(rules, 'reject', undefined, undefined, undefined, undefined, 'udp', 'quic', 443);
-    }
+    addRoutingRule(rules, 'reject', undefined, undefined, undefined, undefined, 'udp');
 
     const geoAssets = getGeoAssets();
     const routingRules = accRoutingRules(geoAssets);

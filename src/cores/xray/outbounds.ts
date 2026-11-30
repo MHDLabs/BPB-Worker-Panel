@@ -1,7 +1,6 @@
-import { WarpAccount, XrUdpNoise } from '#types/settings';
+import { XrUdpNoise } from '#types/settings';
 import { getSettings } from '@settings';
 import {
-    base64ToDecimal,
     isHttps,
     generateWsPath,
     toRange,
@@ -13,7 +12,6 @@ import {
     StreamSettings,
     Sockopt,
     VlessSettings,
-    TrojanSettings,
     TlsSettings,
     RealitySettings,
     RawSettings,
@@ -25,7 +23,6 @@ import {
     VmessSettings,
     Noise,
     FreedomSettings,
-    WireguardSettings,
     Fingerprint,
     TransportType,
     DomainStrategy,
@@ -84,7 +81,6 @@ export function buildFreedomOutbound(
 
 export function buildWebsocketOutbound(
     tag: string,
-    protocol: string,
     address: string,
     port: number,
     domain: string,
@@ -94,7 +90,6 @@ export function buildWebsocketOutbound(
 ): Outbound {
     const {
         vlUUID,
-        trPass,
         fingerprint,
         enableTFO,
         enableECH,
@@ -114,14 +109,14 @@ export function buildWebsocketOutbound(
 
     const streamSettings: StreamSettings = {
         network: 'ws',
-        ...buildTransport('ws', 'none', `${generateWsPath(protocol)}?ed=2560`, host),
+        ...buildTransport('ws', 'none', `${generateWsPath()}?ed=2560`, host),
         security: isTLS ? 'tls' : 'none',
         tlsSettings,
         sockopt: buildSockopt(true, enableTFO, 'UseIP'),
         finalmask: buildFinalMask(isFragment, false, fragLength, fragInterval)
     };
 
-    if (protocol === _VL_) return buildOutbound<VlessSettings>(protocol, tag, false, {
+    return buildOutbound<VlessSettings>(_VL_, tag, false, {
         vnext: [{
             address,
             port,
@@ -133,78 +128,6 @@ export function buildWebsocketOutbound(
             ]
         }]
     }, streamSettings);
-
-    return buildOutbound<TrojanSettings>(protocol, tag, false, {
-        servers: [{
-            address,
-            port,
-            password: trPass
-        }]
-    }, streamSettings);
-}
-
-export function buildWarpOutbound(
-    warpAccount: WarpAccount,
-    endpoint: string,
-    isWoW: boolean,
-    isPro: boolean,
-    isKnocker: boolean
-): Outbound {
-    const { warpIPv6, reserved, publicKey, privateKey } = warpAccount;
-    const { warpReservedBytes } = getSettings();
-
-    const reservedBytes = warpReservedBytes ? base64ToDecimal(reserved) : [0, 0, 0];
-    let wgSettings: WireguardSettings = {
-        address: [
-            '172.16.0.2/32',
-            warpIPv6
-        ],
-        mtu: 1280,
-        peers: [
-            {
-                endpoint: isWoW ? '162.159.192.1:2408' : endpoint,
-                publicKey: publicKey,
-                keepAlive: 5
-            }
-        ],
-        reserved: reservedBytes,
-        secretKey: privateKey
-    };
-
-    const streamSettings: StreamSettings = {};
-    if (isWoW) {
-        streamSettings.sockopt = buildSockopt(false, false, undefined, 'proxy');
-    } else if (isPro) {
-        if (isKnocker) {
-            const {
-                knockerNoiseMode,
-                knockerNoiseCountMin,
-                knockerNoiseCountMax,
-                knockerNoiseSizeMin,
-                knockerNoiseSizeMax,
-                knockerNoiseDelayMin,
-                knockerNoiseDelayMax
-            } = getSettings();
-
-            wgSettings = {
-                ...wgSettings,
-                wnoise: knockerNoiseMode,
-                wnoisecount: toRange(knockerNoiseCountMin, knockerNoiseCountMax),
-                wpayloadsize: toRange(knockerNoiseSizeMin, knockerNoiseSizeMax),
-                wnoisedelay: toRange(knockerNoiseDelayMin, knockerNoiseDelayMax)
-            };
-
-        } else {
-            streamSettings.finalmask = buildFinalMask(false, isPro)
-        }
-    }
-
-    return {
-        protocol: 'wireguard',
-        settings: wgSettings,
-        streamSettings: streamSettings.omitEmpty(),
-        tag: isWoW ? 'chain' : 'proxy'
-    } satisfies Outbound;
 }
 
 export function buildChainOutbound(): Outbound | undefined {
@@ -276,15 +199,6 @@ export function buildChainOutbound(): Outbound | undefined {
                         id: uuid,
                         security: 'auto'
                     }]
-                }]
-            }, streamSettings);
-
-        case _TR_:
-            return buildOutbound<TrojanSettings>(protocol, 'chain', enableMux, {
-                servers: [{
-                    address,
-                    port,
-                    password
                 }]
             }, streamSettings);
 

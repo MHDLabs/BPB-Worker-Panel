@@ -1,6 +1,6 @@
 # :material-cog-outline:{ .md .middle } Common settings
 
-This section provides shared settings between all panel, subscriptions, DNS over HTTPS and protocols.
+This section provides settings shared by the panel and VLESS subscriptions.
 
 ## Local DNS
 
@@ -21,7 +21,7 @@ You may enable Fake DNS to reduce DNS query latency, but use caution, it may be 
 
 ## Enabling IPv6
 
-The panel provides IPv6 VLESS/Trojan configs by default. If your ISP doesn’t support IPv6, disable it to reduce the number of configs and also optimize DNS and routing settings for VLESS, Trojan and Warp configs.
+The panel provides IPv6 VLESS configs by default. If your ISP doesn’t support IPv6, disable it to reduce the number of configs and optimize DNS and routing.
 
 ## Allow connections from LAN
 
@@ -42,12 +42,6 @@ Specifies the level of client logs. Normally it's "warning" which is enough to d
 If you already registered a domain on your Cloudflare account, you can simply assign a subdomain to your panel from here, No further steps are required from dashboard.
 
 Please note that the related configs will be added to the existing subscriptions with `D` flag.
-
-## Underlying DoH
-
-The panel provides a `DNS over HTTPS` which is using Cloudflare official DoH under the hood by default. 
-
-You can change this by setting `underlying DoH` to another DoH servers, like for example setting Adguard to block Ads. or others to block Adult content, spams, malwares etc.
 
 ## Panel - Subscriptions Path
 

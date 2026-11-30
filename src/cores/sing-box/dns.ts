@@ -3,11 +3,10 @@ import { DNS, DnsRule, DnsServer } from '#types/sing-box';
 import { getDomain, accDnsRules } from '@utils';
 import { getSettings } from '@settings';
 
-export async function buildDNS(isWarp: boolean, isChain: boolean): Promise<DNS> {
+export async function buildDNS(isChain: boolean): Promise<DNS> {
     const {
         localDNS,
         remoteDNS,
-        warpRemoteDNS,
         antiSanctionDNS,
         remoteDnsHost,
         enableIPv6,
@@ -20,9 +19,9 @@ export async function buildDNS(isWarp: boolean, isChain: boolean): Promise<DNS> 
     const protocol = url.protocol.replace(':', '');
     const servers: DnsServer[] = [
         {
-            type: isWarp ? 'udp' : protocol,
-            server: isWarp ? warpRemoteDNS : remoteDnsHost.host,
-            detour: isWarp ? '💦 Warp - Best Ping 🚀' : isChain ? '💦 Best Ping 🚀' : '✅ Selector',
+            type: protocol,
+            server: remoteDnsHost.host,
+            detour: isChain ? '💦 Best Ping 🚀' : '✅ Selector',
             tag: 'dns-remote'
         }
     ];
@@ -50,7 +49,7 @@ export async function buildDNS(isWarp: boolean, isChain: boolean): Promise<DNS> 
         addDnsRule(rules, 'dns-direct', undefined, undefined, undefined, echServerNames, ['HTTPS']);
     }
 
-    if (remoteDnsHost.isDomain && !isWarp) {
+    if (remoteDnsHost.isDomain) {
         const { ipv4, ipv6, host } = remoteDnsHost;
         const predefined = ipv4.concatIf(enableIPv6, ipv6);
         addDnsServer(servers, 'hosts', 'hosts', undefined, undefined, undefined, host, predefined);

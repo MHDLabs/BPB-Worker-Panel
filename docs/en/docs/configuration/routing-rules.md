@@ -9,7 +9,7 @@ Using predefined routing rules, you can apply these settings to configs:
 * Have direct access to Russian websites.
 * Block Iranian and foreign ads, up to 90 percent.
 * Block Porn content websites.
-* Block QUIC connections (due to network instability).
+* Block QUIC connections (UDP/443) in Workerless/Serverless configs when the QUIC option is enabled (due to network instability). Other configs block all UDP traffic.
 * Block Malware (Read warning)
 * Block Phishing (Read warning)
 * Block Cryptominers (Read warning)

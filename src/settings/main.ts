@@ -6,20 +6,18 @@ import { createCNAME, listZones } from '@api/dns';
 import { decompressGzipBase64, safeError } from '@common';
 
 export async function updateMainSettings(newSettings: PanelSettings | null): Promise<Partial<EmbededSettings>> {
-    const { accID, accEmail, apiToken, mainDomain, vlUUID, trPass, securePath } = getGlobals();
+    const { accID, accEmail, apiToken, mainDomain, vlUUID, securePath } = getGlobals();
     const settings: EmbededSettings = {
         accID,
         accEmail,
         apiToken,
         vlUUID: newSettings ? newSettings.vlUUID : vlUUID,
-        trPass: newSettings ? newSettings.trPass : trPass,
         securePath: newSettings ? newSettings.securePath : securePath,
         proxyIpMode: newSettings ? newSettings.proxyIpMode : 'proxyip',
         proxyIPs: newSettings ? newSettings.proxyIPs : [],
         prefixes: newSettings ? newSettings.prefixes : [],
         mainDomain,
-        fallback: newSettings ? newSettings.fallback : '',
-        dohUrl: newSettings ? newSettings.dohUrl : ''
+        fallback: newSettings ? newSettings.fallback : ''
     };
 
     if (newSettings) {
@@ -107,13 +105,11 @@ export async function buildScript(upgradePanel: boolean, settings?: MainSettings
         accEmail,
         apiToken,
         vlUUID: settings.vlUUID,
-        trPass: settings.trPass,
         securePath: settings.securePath,
         proxyIpMode: settings.proxyIpMode,
         proxyIPs: settings.proxyIPs,
         prefixes: settings.prefixes,
         fallback: settings.fallback,
-        dohUrl: settings.dohUrl,
         mainDomain
     };
 
@@ -131,34 +127,13 @@ export async function buildScript(upgradePanel: boolean, settings?: MainSettings
         : { ...embededContents, EMBEDED_SETTINGS: embededSettings };
 
     const buildTimestamp = new Date().toISOString();
-    const padding = paddCode();
     const worker = [
         `// ${accEmail}`,
         `// Build: ${buildTimestamp}`,
         '// @ts-nocheck',
-        `${padding}Object.assign(globalThis, ${JSON.stringify(embeded)});${script}`
+        `Object.assign(globalThis, ${JSON.stringify(embeded)});${script}`
     ].join('\n');
 
     return worker;
 }
 
-function paddCode() {
-    const minVars = 50, maxVars = 500;
-    const minFuncs = 50, maxFuncs = 500;
-
-    const varCount = Math.floor(Math.random() * (maxVars - minVars + 1)) + minVars;
-    const funcCount = Math.floor(Math.random() * (maxFuncs - minFuncs + 1)) + minFuncs;
-
-    const paddVars = Array.from({ length: varCount }, (_, i) => {
-        const varName = `__padd_${Math.random().toString(36).substring(2, 10)}_${i}`;
-        const value = Math.floor(Math.random() * 100000);
-        return `let ${varName} = ${value};`;
-    }).join('\n');
-
-    const paddFuncs = Array.from({ length: funcCount }, (_, i) => {
-        const funcName = `__paddFunc_${Math.random().toString(36).substring(2, 10)}_${i}`;
-        return `function ${funcName}() { return ${Math.floor(Math.random() * 1000)}; }`;
-    }).join('\n');
-
-    return `${paddVars}\n${paddFuncs}\n`;
-}

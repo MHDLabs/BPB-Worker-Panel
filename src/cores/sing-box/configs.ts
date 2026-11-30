@@ -1,7 +1,7 @@
-import { Outbound, WireguardEndpoint, Config } from '#types/sing-box';
-import { getConfigAddresses, generateRemark, isHttps, getProtocols } from '@utils';
-import { buildChainOutbound, buildUrlTest, buildWarpOutbound, buildWebsocketOutbound } from './outbounds.js';
-import { getSettings, getWarpAccounts } from '@settings';
+import { Outbound, Config } from '#types/sing-box';
+import { getConfigAddresses, generateRemark, isHttps } from '@utils';
+import { buildChainOutbound, buildUrlTest, buildWebsocketOutbound } from './outbounds.js';
+import { getSettings } from '@settings';
 import { buildRoutingRules } from './routing';
 import { buildMixedInbound, tun } from './inbounds';
 import { buildDNS } from './dns';
@@ -10,9 +10,7 @@ type TagGroup = Record<string, string[]>;
 
 async function buildConfig(
     outbounds: Outbound[],
-    endpoints: WireguardEndpoint[],
     TagGroups: TagGroup,
-    isWarp: boolean,
     isChain: boolean
 ): Promise<Config> {
     const { logLevel } = getSettings();
@@ -29,7 +27,7 @@ async function buildConfig(
             level: logLevel === 'none' ? undefined : logLevel === 'warning' ? 'warn' : logLevel,
             timestamp: true
         },
-        dns: await buildDNS(isWarp, isChain),
+        dns: await buildDNS(isChain),
         inbounds: [
             tun,
             buildMixedInbound()
@@ -48,8 +46,7 @@ async function buildConfig(
                 domain_resolver: 'dns-direct'
             }
         ],
-        endpoints: endpoints.omitEmpty(),
-        route: buildRoutingRules(isWarp),
+        route: buildRoutingRules(),
         ntp: {
             enabled: true,
             server: 'time.cloudflare.com',
@@ -75,7 +72,7 @@ async function buildConfig(
 
     for (const group of groups) {
         if (TagGroups[group].length) {
-            const urlTest = buildUrlTest(group, TagGroups[group], isWarp);
+            const urlTest = buildUrlTest(group, TagGroups[group]);
             config.outbounds.push(urlTest);
         }
     }
@@ -95,7 +92,6 @@ export async function getSbCustomConfig(isFragment: boolean): Promise<Response> 
     const chainOutbound = chainProxy ? buildChainOutbound() : undefined;
     const isChain = !!chainOutbound;
     const domains = [mainDomain].concatIf(!!customDomain, customDomain);
-    const protocols = getProtocols();
     const outbounds: Outbound[] = [];
 
     const tagGroup: TagGroup = {
@@ -113,14 +109,13 @@ export async function getSbCustomConfig(isFragment: boolean): Promise<Response> 
             hosts.unshift(upstreamServer);
         }
 
-        for (const protocol of protocols) {
-            let protocolIndex = 1;
-            for (const port of totalPorts) {
+        let protocolIndex = 1;
+        for (const port of totalPorts) {
                 for (const host of hosts) {
                     if ((port === upstreamPort) !== (host === upstreamServer)) continue;
 
-                    const tag = generateRemark(protocolIndex, port, host, protocol, domain, isFragment, false);
-                    const outbound = buildWebsocketOutbound(protocol, tag, host, port, domain, isFragment);
+                    const tag = generateRemark(protocolIndex, port, host, domain, isFragment, false);
+                    const outbound = buildWebsocketOutbound(tag, host, port, domain, isFragment);
                     outbounds.push(outbound);
                     
                     if (domain === customDomain) {
@@ -130,7 +125,7 @@ export async function getSbCustomConfig(isFragment: boolean): Promise<Response> 
                     }
 
                     if (isChain) {
-                        const chainTag = generateRemark(protocolIndex, port, host, protocol, domain, isFragment, true);
+                        const chainTag = generateRemark(protocolIndex, port, host, domain, isFragment, true);
                         const chain = structuredClone(chainOutbound);
                         chain.tag = chainTag;
                         chain.detour = tag;
@@ -147,13 +142,10 @@ export async function getSbCustomConfig(isFragment: boolean): Promise<Response> 
                 }
             }
         }
-    }
 
     const config = await buildConfig(
         outbounds,
-        [],
         tagGroup,
-        false,
         isChain
     );
 
@@ -170,44 +162,3 @@ export async function getSbCustomConfig(isFragment: boolean): Promise<Response> 
     });
 }
 
-export async function getSbWarpConfig(): Promise<Response> {
-    const { warpEndpoints } = getSettings();
-    const warpAccounts = getWarpAccounts();
-    const outbounds: WireguardEndpoint[] = [];
-
-    const tagGroup: TagGroup = {
-        '💦 Warp - Best Ping 🚀': [],
-        '💦 WoW - Best Ping 🚀': []
-    };
-
-    warpEndpoints.forEach((endpoint, index) => {
-        const warpTag = `💦 ${index + 1}. Warp 🇮🇷`;
-        tagGroup['💦 Warp - Best Ping 🚀'].push(warpTag);
-
-        const wowTag = `💦 ${index + 1}. WoW 🌍`;
-        tagGroup['💦 WoW - Best Ping 🚀'].push(wowTag);
-
-        const warpOutbound = buildWarpOutbound(warpAccounts[0], warpTag, endpoint);
-        const wowOutbound = buildWarpOutbound(warpAccounts[1], wowTag, endpoint, warpTag);
-        outbounds.push(warpOutbound, wowOutbound);
-    });
-
-    const config = await buildConfig(
-        [],
-        outbounds,
-        tagGroup,
-        true,
-        false
-    );
-
-    return new Response(JSON.stringify(config, null, 4), {
-        status: 200,
-        headers: {
-            'Content-Type': 'application/json',
-            'Content-Disposition': `attachment; filename=${_project_SM_}-warp-sing-box.json`,
-            'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
-            'Pragma': 'no-cache',
-            'Expires': '0'
-        }
-    });
-}

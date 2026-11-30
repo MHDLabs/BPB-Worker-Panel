@@ -32,13 +32,13 @@
 
     [:octicons-arrow-right-24: Getting started](common.md)
 
-- :material-cog-outline:{ .lg .middle } __VLESS - Trojan__
+- :material-cog-outline:{ .lg .middle } __VLESS__
 
     ---
 
-    Configure general VLESS and Trojan settings such as DNS Servers, Clean IPs, Ports, and more.
+    Configure VLESS, DNS and connection settings such as DNS Servers, Clean IPs, Ports, and more.
 
-    [:octicons-arrow-right-24: Getting started](vless-trojan.md)
+    [:octicons-arrow-right-24: Getting started](vless.md)
 
 - :material-cog-outline:{ .lg .middle } __Fragment__
 
@@ -55,22 +55,6 @@
     Add personal subscriptions and configs to Raw subscription.
 
     [:octicons-arrow-right-24: Getting started](external-configs.md)
-
-- :material-cog-outline:{ .lg .middle } __Warp__
-
-    ---
-
-    Common Warp settings for __Warp__ and __Warp PRO__ subscriptions, including Endpoints, Scanner, IPv6, etc.
-
-    [:octicons-arrow-right-24: Getting started](warp.md)
-
-- :material-cog-outline:{ .lg .middle } __Warp PRO__
-
-    ---
-
-    PRO settings designed to bypass Warp blockage by your ISP.
-
-    [:octicons-arrow-right-24: Getting started](warp-pro.md)
 
 - :material-cog-outline:{ .lg .middle } __Routing Rules__
 
